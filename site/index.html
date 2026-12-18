@@ -3,32 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RuleMule — Automated Staff-Engineer Pre-Review</title>
-  <meta name="description" content="Beyond linters and generic AI bots. Repo-aware engineering judgment calibrated to your organization — catching subtle lifetime, race, and architectural bugs before human review." />
-  <meta property="og:title" content="RuleMule — Staff-engineer judgment, before every review." />
-  <meta property="og:description" content="Linters check syntax. RuleMule enforces your org's real architectural invariants, cross-file contracts, and review bar before a diff reaches a teammate." />
+  <title>RuleMule</title>
+  <meta name="description" content="Author-side code review before upload. Catches the subtle lifetime, race, and architectural bugs that slip past AI-assisted coding and linters." />
+  <meta property="og:title" content="RuleMule" />
+  <meta property="og:description" content="Code review shouldn't be bots arguing with bots. Catch subtle bugs on the author's side before upload." />
   <meta property="og:image" content="assets/hero-mule.jpg" />
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <style>
     :root {
-      --bg: #07090e;
-      --bg-2: #0d111a;
-      --card: rgba(16, 21, 32, 0.72);
-      --card-solid: #101520;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-hi: rgba(255, 255, 255, 0.15);
-      --amber: #f5a623;
-      --amber-hi: #ffd27d;
-      --amber-soft: rgba(245, 166, 35, 0.12);
-      --amber-border: rgba(245, 166, 35, 0.34);
-      --green: #38d39f;
-      --green-soft: rgba(56, 211, 159, 0.12);
-      --green-border: rgba(56, 211, 159, 0.32);
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-2: #16161a;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-hi: rgba(255, 255, 255, 0.18);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --accent: #f5a623;
+      --green: #34d399;
       --red: #f87171;
-      --red-soft: rgba(248, 113, 113, 0.11);
-      --text: #f3f5fa;
-      --muted: #9aa4b8;
-      --dim: #667186;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,72 +32,30 @@
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.62;
-      min-height: 100vh;
-      overflow-x: hidden;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Atmospheric dark canvas */
-    .ambient {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .ambient-grid {
-      position: absolute;
-      inset: 0;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
-      background-size: 28px 28px;
-      mask-image: radial-gradient(ellipse 85% 58% at 50% 10%, #000 25%, transparent 100%);
-    }
-    .glow-1 {
-      position: absolute;
-      width: 760px; height: 420px;
-      top: -170px; left: 50%;
-      transform: translateX(-50%);
-      background: radial-gradient(circle, rgba(245, 166, 35, 0.19), transparent 70%);
-      filter: blur(80px);
-    }
-    .glow-2 {
-      position: absolute;
-      width: 520px; height: 520px;
-      top: 42%; right: -160px;
-      background: radial-gradient(circle, rgba(56, 211, 159, 0.11), transparent 70%);
-      filter: blur(95px);
-    }
-    .glow-3 {
-      position: absolute;
-      width: 480px; height: 480px;
-      bottom: -80px; left: -140px;
-      background: radial-gradient(circle, rgba(245, 166, 35, 0.10), transparent 70%);
-      filter: blur(95px);
-    }
-
     .wrap {
-      position: relative;
-      z-index: 1;
-      max-width: 1080px;
+      max-width: 960px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    /* Sticky glass navigation */
-    .nav-bar {
+    /* Top bar */
+    header {
+      border-bottom: 1px solid var(--line);
       position: sticky;
       top: 0;
-      z-index: 50;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: rgba(7, 9, 14, 0.74);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      z-index: 40;
+      background: rgba(9, 9, 11, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
-    nav {
-      max-width: 1080px;
+    .nav {
+      max-width: 960px;
       margin: 0 auto;
-      padding: 15px 24px;
+      padding: 16px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -112,1359 +64,765 @@
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
       text-decoration: none;
       color: var(--text);
-      font-weight: 800;
-      font-size: 1.08rem;
-      letter-spacing: -0.025em;
+      font-weight: 650;
+      font-size: 0.98rem;
+      letter-spacing: -0.02em;
     }
     .brand img {
-      width: 34px; height: 34px;
-      border-radius: 9px;
-      border: 1px solid var(--border-hi);
-      box-shadow: 0 0 20px rgba(245, 166, 35, 0.18);
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--line-hi);
     }
-    .brand em { font-style: normal; color: var(--amber); }
-
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 26px;
+      gap: 24px;
+      font-size: 0.86rem;
     }
     .nav-links a {
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.89rem;
-      font-weight: 500;
-      transition: color 0.16s ease;
+      transition: color 0.15s ease;
     }
     .nav-links a:hover { color: var(--text); }
-
-    .nav-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.83rem;
-      font-weight: 650;
-      text-decoration: none;
-      color: #080a0f;
-      background: linear-gradient(135deg, #f8b845, #e68c16);
-      box-shadow: 0 6px 20px rgba(245, 166, 35, 0.25);
-      transition: transform 0.15s ease, box-shadow 0.18s ease;
+    .nav-links a.join {
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--line-hi);
+      background: var(--surface);
     }
-    .nav-cta:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 10px 26px rgba(245, 166, 35, 0.36);
+    .nav-links a.join:hover { border-color: var(--accent); }
+    @media (max-width: 640px) {
+      .nav-links a:not(.join) { display: none; }
     }
 
-    @media (max-width: 720px) {
-      .nav-links { display: none; }
-    }
-
-    /* Hero */
+    /* Hero: quiet, left-aligned editorial */
     .hero {
-      text-align: center;
-      padding: 72px 0 36px;
+      padding: 84px 0 56px;
     }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
+    .hero-meta {
+      font-family: var(--mono);
       font-size: 0.78rem;
-      font-weight: 650;
-      letter-spacing: 0.02em;
-      color: var(--amber-hi);
-      background: var(--amber-soft);
-      border: 1px solid var(--amber-border);
-      margin-bottom: 26px;
+      color: var(--dim);
+      margin-bottom: 18px;
     }
-    .eyebrow .pulse {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--amber);
-      box-shadow: 0 0 10px var(--amber);
-      animation: pulse 2.2s ease-in-out infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.8); }
-    }
-
     h1 {
-      font-size: clamp(2.35rem, 5.2vw, 3.95rem);
-      font-weight: 850;
-      letter-spacing: -0.04em;
-      line-height: 1.06;
-      max-width: 860px;
-      margin: 0 auto 22px;
+      font-size: clamp(2.15rem, 4.8vw, 3.45rem);
+      font-weight: 700;
+      letter-spacing: -0.038em;
+      line-height: 1.08;
+      max-width: 740px;
+      color: var(--text);
+      margin-bottom: 22px;
     }
-    .grad {
-      background: linear-gradient(125deg, #ffe2a0 0%, #f5a623 52%, #38d39f 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .hero-sub {
-      font-size: clamp(1.02rem, 1.75vw, 1.2rem);
+    .hero-copy {
+      max-width: 610px;
+      font-size: 1.06rem;
       color: var(--muted);
-      max-width: 670px;
-      margin: 0 auto 32px;
+      margin-bottom: 12px;
     }
-    .hero-sub strong { color: var(--text); font-weight: 600; }
+    .hero-copy strong {
+      color: var(--text);
+      font-weight: 550;
+    }
 
-    /* Inline hero signup bar */
-    .hero-form {
-      max-width: 490px;
-      margin: 0 auto 12px;
+    /* Inline waitlist input */
+    .inline-form {
+      margin: 28px 0 10px;
+      max-width: 440px;
       display: flex;
       gap: 8px;
-      padding: 6px;
-      border-radius: 14px;
-      background: rgba(18, 24, 37, 0.85);
-      border: 1px solid var(--border-hi);
-      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.42);
     }
-    .hero-form:focus-within {
-      border-color: var(--amber-border);
-      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(245, 166, 35, 0.12);
-    }
-    .hero-form input[type="email"] {
+    .inline-form input[type="email"] {
       flex: 1;
       min-width: 0;
-      background: transparent;
-      border: none;
-      outline: none;
+      background: var(--surface);
+      border: 1px solid var(--line-hi);
+      border-radius: 8px;
       color: var(--text);
-      font-size: 0.94rem;
-      padding: 10px 14px;
+      font-size: 0.92rem;
+      padding: 10px 13px;
+      outline: none;
     }
-    .hero-form input::placeholder { color: var(--dim); }
-    .hero-form button {
-      flex-shrink: 0;
+    .inline-form input:focus { border-color: var(--accent); }
+    .inline-form input::placeholder { color: var(--dim); }
+    .inline-form button {
       border: none;
-      border-radius: 10px;
-      padding: 11px 20px;
-      font-size: 0.9rem;
-      font-weight: 700;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.88rem;
+      font-weight: 650;
+      background: var(--accent);
+      color: #09090b;
       cursor: pointer;
-      color: #080a0f;
-      background: linear-gradient(135deg, #f8b845, #e68c16);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      transition: transform 0.15s ease, filter 0.15s ease;
+      white-space: nowrap;
     }
-    .hero-form button:hover { transform: translateY(-1px); filter: brightness(1.06); }
-    .hero-form button:disabled { opacity: 0.65; cursor: wait; }
-    .form-note {
+    .inline-form button:hover { filter: brightness(1.06); }
+    .inline-form button:disabled { opacity: 0.6; cursor: wait; }
+    .form-status {
       font-size: 0.8rem;
       color: var(--dim);
-      margin-bottom: 48px;
-      min-height: 1.3em;
+      min-height: 1.4em;
+      margin-bottom: 44px;
     }
-    .form-note.ok { color: var(--green); font-weight: 600; }
-    .form-note.err { color: var(--red); }
-
-    @media (max-width: 520px) {
-      .hero-form { flex-direction: column; }
-      .hero-form button { width: 100%; }
+    .form-status.ok { color: var(--green); }
+    .form-status.err { color: var(--red); }
+    @media (max-width: 480px) {
+      .inline-form { flex-direction: column; }
     }
 
-    /* Framed 1px gradient border art */
-    .art-frame {
-      border-radius: 22px;
-      padding: 1px;
-      background: linear-gradient(135deg, rgba(245, 166, 35, 0.42), rgba(255, 255, 255, 0.08) 46%, rgba(56, 211, 159, 0.36));
-      box-shadow:
-        0 34px 96px rgba(0, 0, 0, 0.68),
-        0 0 70px rgba(245, 166, 35, 0.08);
-    }
-    .art-inner {
-      border-radius: 21px;
+    /* Clean hairline image frame */
+    .media {
+      border-radius: 12px;
       overflow: hidden;
-      background: #080a0f;
+      border: 1px solid var(--line);
+      background: #050507;
     }
-    .art-inner img {
+    .media img {
       display: block;
       width: 100%;
       height: auto;
-      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .art-frame:hover .art-inner img { transform: scale(1.016); }
 
     /* Sections */
-    section.sec {
-      padding: 92px 0 24px;
-    }
-    .sec-head {
-      text-align: center;
-      margin-bottom: 44px;
-    }
-    .kicker {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--amber);
-      margin-bottom: 10px;
+    section.band {
+      padding: 72px 0;
+      border-top: 1px solid var(--line);
     }
     h2 {
-      font-size: clamp(1.65rem, 3.3vw, 2.45rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.14;
-      margin-bottom: 14px;
-    }
-    .sec-sub {
-      color: var(--muted);
-      font-size: 1.02rem;
+      font-size: clamp(1.38rem, 2.6vw, 1.85rem);
+      font-weight: 680;
+      letter-spacing: -0.028em;
+      line-height: 1.2;
+      margin-bottom: 12px;
       max-width: 640px;
-      margin: 0 auto;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 0.97rem;
+      max-width: 600px;
+      margin-bottom: 32px;
     }
 
-    /* Compare cards */
-    .compare {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-    @media (max-width: 760px) { .compare { grid-template-columns: 1fr; } }
-
-    .cmp-card {
-      border-radius: 20px;
-      padding: 30px 28px;
-      border: 1px solid var(--border);
-      position: relative;
+    /* Minimal engineering timeline comparison */
+    .timeline-box {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
       overflow: hidden;
     }
-    .cmp-old {
-      background: linear-gradient(180deg, rgba(28, 17, 22, 0.65), rgba(12, 14, 21, 0.9));
-      border-color: rgba(248, 113, 113, 0.22);
-    }
-    .cmp-new {
-      background:
-        radial-gradient(460px 210px at 90% 0%, rgba(56, 211, 159, 0.12), transparent 70%),
-        linear-gradient(180deg, rgba(20, 26, 39, 0.92), rgba(10, 13, 20, 0.96));
-      border-color: var(--green-border);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
-    }
-    .cmp-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 5px 11px;
-      border-radius: 999px;
-      margin-bottom: 16px;
-    }
-    .cmp-pill.old { color: #fca5a5; background: var(--red-soft); border: 1px solid rgba(248, 113, 113, 0.28); }
-    .cmp-pill.new { color: var(--green); background: var(--green-soft); border: 1px solid var(--green-border); }
-    .cmp-card h3 {
-      font-size: 1.2rem;
-      font-weight: 750;
-      letter-spacing: -0.02em;
-      margin-bottom: 14px;
-    }
-    .cmp-list {
-      list-style: none;
-      display: grid;
-      gap: 12px;
-    }
-    .cmp-list li {
-      display: flex;
-      gap: 11px;
-      align-items: flex-start;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-    .cmp-list strong { color: var(--text); font-weight: 650; }
-    .mark {
-      flex: 0 0 20px;
-      height: 20px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 0.72rem;
-      font-weight: 800;
-      margin-top: 2px;
-    }
-    .mark.x { background: var(--red-soft); color: var(--red); }
-    .mark.ok { background: var(--green-soft); color: var(--green); }
-
-    /* Scale metrics + language bar */
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-bottom: 22px;
-    }
-    @media (max-width: 860px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 480px) { .metrics { grid-template-columns: 1fr; } }
-
-    .m-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 26px 22px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .m-card:hover { transform: translateY(-3px); border-color: var(--amber-border); }
-    .m-num {
-      font-size: clamp(2rem, 3.2vw, 2.6rem);
-      font-weight: 850;
-      letter-spacing: -0.04em;
-      line-height: 1.05;
-      margin-bottom: 8px;
-      background: linear-gradient(135deg, #fff 25%, var(--amber-hi) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .m-lbl { font-size: 0.92rem; font-weight: 700; margin-bottom: 4px; }
-    .m-desc { font-size: 0.83rem; color: var(--muted); line-height: 1.5; }
-
-    .lang-bar {
-      padding: 20px 24px;
-      border-radius: 18px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .lang-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-    .lang-title span {
-      display: block;
-      font-weight: 450;
-      font-size: 0.81rem;
-      color: var(--muted);
-    }
-    .lang-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-    .lang-pills span {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-hi);
-      transition: border-color 0.16s ease, color 0.16s ease;
-    }
-    .lang-pills span:hover { border-color: var(--amber-border); color: var(--amber-hi); }
-    .lang-pills span.any {
-      color: var(--green);
-      background: var(--green-soft);
-      border-color: var(--green-border);
-    }
-
-    /* Dual Animated Flow Comparison: Legacy AI Loop vs RuleMule */
-    .flow-shell {
-      border-radius: 22px;
-      background: linear-gradient(180deg, rgba(17, 23, 35, 0.92), rgba(9, 12, 19, 0.96));
-      border: 1px solid var(--border-hi);
-      padding: 28px 26px 26px;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
-      display: grid;
-      gap: 22px;
-    }
-    .flow-bar {
+    .tl-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .flow-live {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 0.76rem;
       color: var(--muted);
+      gap: 12px;
     }
-    .flow-live b { color: var(--text); }
-    .flow-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 10px var(--green);
-      animation: pulse 1.8s ease-in-out infinite;
-    }
-    .flow-replay {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
-      font-weight: 650;
-      padding: 6px 13px;
-      border-radius: 8px;
-      border: 1px solid var(--border-hi);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
+    .tl-head button {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line-hi);
+      border-radius: 6px;
+      padding: 4px 10px;
       cursor: pointer;
-      transition: border-color 0.16s ease, background 0.16s ease;
     }
-    .flow-replay:hover { border-color: var(--amber-border); background: var(--amber-soft); }
+    .tl-head button:hover { color: var(--text); border-color: var(--text); }
 
-    .lane {
-      border-radius: 16px;
-      padding: 18px 18px 20px;
-      border: 1px solid var(--border);
+    .tl-row {
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
     }
-    .lane-old {
-      background: linear-gradient(180deg, rgba(34, 17, 22, 0.48), rgba(12, 13, 19, 0.82));
-      border-color: rgba(248, 113, 113, 0.22);
-    }
-    .lane-new {
-      background:
-        radial-gradient(520px 180px at 90% 50%, rgba(56, 211, 159, 0.10), transparent 72%),
-        linear-gradient(180deg, rgba(18, 25, 37, 0.86), rgba(10, 14, 21, 0.92));
-      border-color: var(--green-border);
-    }
-    .lane-head {
+    .tl-row:last-child { border-bottom: none; }
+    .tl-label {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: baseline;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 14px;
-    }
-    .lane-title {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-bottom: 12px;
+      font-family: var(--mono);
       font-size: 0.76rem;
-      font-weight: 750;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
     }
-    .lane-old .lane-title { color: #fca5a5; }
-    .lane-new .lane-title { color: var(--green); }
-    .lane-meta {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
+    .tl-label b { color: var(--text); font-weight: 600; }
+    .tl-label span { color: var(--dim); }
 
-    .flow-track {
+    .tl-steps {
       display: grid;
-      grid-template-columns: 1fr 38px 1fr 38px 1fr 38px 1fr;
-      align-items: stretch;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
     }
-    @media (max-width: 880px) {
-      .flow-track { grid-template-columns: 1fr; gap: 10px; }
-      .flow-conn { display: none; }
+    @media (max-width: 720px) {
+      .tl-steps { grid-template-columns: 1fr 1fr; }
     }
-    .f-node {
-      border-radius: 13px;
-      padding: 15px 14px;
-      background: rgba(8, 10, 16, 0.82);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    .step {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: var(--bg);
+      transition: border-color 0.25s ease, background 0.25s ease;
     }
-    .f-node.active-red {
-      border-color: var(--red);
-      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.25), 0 10px 28px rgba(248, 113, 113, 0.14);
-      transform: translateY(-2px);
+    .step.on-old {
+      border-color: rgba(248, 113, 113, 0.55);
+      background: rgba(248, 113, 113, 0.05);
     }
-    .f-node.active-amber {
-      border-color: var(--amber);
-      box-shadow: 0 0 0 1px rgba(245, 166, 35, 0.25), 0 10px 28px rgba(245, 166, 35, 0.14);
-      transform: translateY(-2px);
+    .step.on-new {
+      border-color: rgba(245, 166, 35, 0.55);
+      background: rgba(245, 166, 35, 0.05);
     }
-    .f-node.active-green {
-      border-color: var(--green);
-      box-shadow: 0 0 0 1px rgba(56, 211, 159, 0.28), 0 10px 28px rgba(56, 211, 159, 0.16);
-      transform: translateY(-2px);
+    .step.on-done {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(52, 211, 153, 0.06);
     }
-    .f-step {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+    .step small {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.69rem;
       color: var(--dim);
-      margin-bottom: 5px;
-    }
-    .lane-old .f-node.active-red .f-step { color: #fca5a5; }
-    .f-step { display: inline-flex; align-items: center; gap: 5px; }
-    .spin-ico {
-      width: 12px; height: 12px;
-      display: inline-block;
-      vertical-align: -1px;
-      animation: spinSlow 2.6s linear infinite;
-    }
-    @keyframes spinSlow { to { transform: rotate(360deg); } }
-    .lane-new .f-node.active-amber .f-step { color: var(--amber-hi); }
-    .lane-new .f-node.active-green .f-step { color: var(--green); }
-    .f-node h4 {
-      font-size: 0.9rem;
-      font-weight: 700;
       margin-bottom: 4px;
-      letter-spacing: -0.01em;
     }
-    .f-node p {
-      font-size: 0.78rem;
+    .step.on-old small { color: var(--red); }
+    .step.on-new small { color: var(--accent); }
+    .step.on-done small { color: var(--green); }
+    .step strong {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .step p {
+      font-size: 0.77rem;
       color: var(--muted);
       line-height: 1.45;
     }
 
-    .flow-conn {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .conn-line {
-      width: 100%;
-      height: 2px;
-      background: rgba(255, 255, 255, 0.12);
-      position: relative;
-      overflow: hidden;
-    }
-    .lane-old .conn-line { background: rgba(248, 113, 113, 0.22); }
-    .lane-new .conn-line { background: linear-gradient(90deg, rgba(245, 166, 35, 0.28), rgba(56, 211, 159, 0.35)); }
-    .conn-packet {
-      position: absolute;
-      top: -2px;
-      left: -18px;
-      width: 16px;
-      height: 6px;
-      border-radius: 999px;
-    }
-    .pkt-red {
-      background: linear-gradient(90deg, transparent, var(--red), #fecaca);
-      box-shadow: 0 0 10px var(--red);
-      animation: bounceFlow 2.6s ease-in-out infinite;
-    }
-    .pkt-green {
-      background: linear-gradient(90deg, transparent, var(--green), #fff);
-      box-shadow: 0 0 12px var(--green);
-      animation: smoothFlow 1.8s linear infinite;
-    }
-    .lane-new .flow-conn[data-conn="1"] .pkt-green { animation-delay: 0.45s; }
-    .lane-new .flow-conn[data-conn="2"] .pkt-green { animation-delay: 0.9s; }
-    @keyframes bounceFlow {
-      0% { left: -16px; opacity: 0; }
-      20% { opacity: 1; }
-      50% { left: 82%; opacity: 1; }
-      80% { left: 8%; opacity: 0.9; }
-      100% { left: -16px; opacity: 0; }
-    }
-    @keyframes smoothFlow {
-      0% { left: -18px; opacity: 0; }
-      18% { opacity: 1; }
-      85% { opacity: 1; }
-      100% { left: 100%; opacity: 0; }
-    }
-
-    /* Benchmark Comparison Card */
-    .bench-card {
-      margin-top: 22px;
-      border-radius: 20px;
-      background: var(--card);
-      border: 1px solid var(--border-hi);
-      padding: 28px 26px 24px;
-      overflow: hidden;
-    }
-    .bench-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-    .bench-head h3 {
-      font-size: 1.06rem;
-      font-weight: 740;
-      letter-spacing: -0.015em;
-    }
-    .bench-head span {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.77rem;
-      color: var(--muted);
-    }
-    .bench-rows {
-      display: grid;
-      gap: 16px;
-    }
-    .b-row {
-      display: grid;
-      grid-template-columns: 200px 1fr 125px;
-      align-items: center;
-      gap: 16px;
-    }
-    @media (max-width: 720px) {
-      .b-row { grid-template-columns: 1fr; gap: 6px; }
-    }
-    .b-name { font-size: 0.88rem; font-weight: 600; color: var(--text); }
-    .b-bars { display: grid; gap: 6px; }
-    .b-track {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-    .b-rail {
-      flex: 1;
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.05);
-      overflow: hidden;
-    }
-    .b-fill {
-      height: 100%;
-      border-radius: 999px;
-    }
-    .b-fill.base { background: rgba(148, 163, 184, 0.45); }
-    .b-fill.mule { background: linear-gradient(90deg, var(--amber), var(--green)); }
-    .b-delta {
-      text-align: right;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.82rem;
-      font-weight: 750;
-      color: var(--green);
-    }
-    @media (max-width: 720px) { .b-delta { text-align: left; } }
-    .bench-foot {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      font-size: 0.8rem;
-      color: var(--dim);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    /* Interactive grounded review window */
-    .tabs {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-    .tab {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.81rem;
-      font-weight: 600;
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--border-hi);
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .tab:hover { color: var(--text); border-color: var(--amber-border); }
-    .tab.active {
-      color: #080a0f;
-      background: var(--amber);
-      border-color: var(--amber);
-      box-shadow: 0 6px 22px rgba(245, 166, 35, 0.28);
-    }
-
-    .ide {
-      max-width: 860px;
-      margin: 0 auto;
-      border-radius: 18px;
-      background: linear-gradient(180deg, rgba(20, 26, 39, 0.94), rgba(10, 13, 20, 0.98));
-      border: 1px solid var(--border-hi);
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.58);
-      overflow: hidden;
-    }
-    .ide-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 13px 20px;
-      background: rgba(255, 255, 255, 0.025);
-      border-bottom: 1px solid var(--border);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    .lights { display: flex; gap: 7px; }
-    .lights i { width: 10px; height: 10px; border-radius: 50%; display: block; }
-    .lights i:nth-child(1) { background: #ef4444aa; }
-    .lights i:nth-child(2) { background: #f59e0baa; }
-    .lights i:nth-child(3) { background: #22c55eaa; }
-
-    .ide-body { padding: 26px 28px 28px; }
-    .ide-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 6px;
-    }
-    .b-amber { color: var(--amber); background: var(--amber-soft); border: 1px solid var(--amber-border); }
-    .b-dim { color: var(--muted); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); }
-
-    .fix-btn {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 7px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--green-border);
-      background: var(--green-soft);
-      color: var(--green);
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-    .fix-btn:hover { background: rgba(56, 211, 159, 0.22); transform: translateY(-1px); }
-    .fix-btn.done { background: var(--green); color: #08120e; }
-
-    .ide-title { font-size: 1.08rem; font-weight: 720; margin-bottom: 6px; }
-    .ide-note { font-size: 0.91rem; color: var(--muted); margin-bottom: 18px; }
-
-    .code-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.84rem;
-      background: #06080d;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow-x: auto;
-    }
-    .code-box div {
-      padding: 7px 16px;
-      white-space: pre;
-      border-left: 3px solid transparent;
-    }
-    .code-box .c { color: #717d95; }
-    .code-box .d { background: var(--red-soft); color: #fca5a5; border-left-color: var(--red); }
-    .code-box .a { background: var(--green-soft); color: #86efac; border-left-color: var(--green); }
-    .code-box .ok { background: rgba(56, 211, 159, 0.09); color: #a7f3d0; border-left-color: var(--green); }
-
-    /* Plugins showcase */
-    .p-grid {
+    /* Hairline typographic benchmark strip */
+    .numbers {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-      margin-top: 28px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
     }
-    @media (max-width: 900px) { .p-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 580px) { .p-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 680px) {
+      .numbers { grid-template-columns: 1fr; }
+    }
+    .num-cell {
+      padding: 26px 22px 26px 0;
+      border-right: 1px solid var(--line);
+    }
+    .num-cell:not(:first-child) { padding-left: 22px; }
+    .num-cell:last-child { border-right: none; padding-right: 0; }
+    @media (max-width: 680px) {
+      .num-cell, .num-cell:not(:first-child) {
+        padding: 20px 0;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+      .num-cell:last-child { border-bottom: none; }
+    }
+    .num-val {
+      font-size: clamp(1.8rem, 3.2vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .num-label {
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .num-detail {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--dim);
+    }
+    .footnote {
+      font-size: 0.82rem;
+      color: var(--dim);
+    }
 
-    .p-card {
-      position: relative;
-      border-radius: 18px;
-      padding: 26px 24px;
-      background: var(--card);
-      border: 1px solid var(--border);
+    /* Clean dark code viewer (zero macOS chrome) */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab:hover { color: var(--text); border-color: var(--line-hi); }
+    .tab.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--line-hi);
+    }
+
+    .viewer {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
       overflow: hidden;
-      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .p-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(245, 166, 35, 0.12), transparent 60%);
-      opacity: 0;
-      transition: opacity 0.25s ease;
-      pointer-events: none;
-    }
-    .p-card:hover::before { opacity: 1; }
-    .p-card:hover { transform: translateY(-3px); border-color: var(--amber-border); }
-    .p-head {
+    .viewer-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
-    }
-    .p-ico {
-      width: 40px; height: 40px;
-      border-radius: 10px;
-      background: var(--amber-soft);
-      border: 1px solid var(--amber-border);
-      display: grid;
-      place-items: center;
-      color: var(--amber);
-      font-size: 1.1rem;
-    }
-    .p-tag {
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--green);
-      background: var(--green-soft);
-      border: 1px solid var(--green-border);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .p-card h3 { font-size: 1.04rem; font-weight: 720; margin-bottom: 7px; }
-    .p-card p { font-size: 0.9rem; color: var(--muted); }
-
-    /* Bottom Waitlist Card */
-    .waitlist-sec { padding: 92px 0 68px; }
-    .waitlist-card {
-      max-width: 720px;
-      margin: 0 auto;
-      border-radius: 24px;
-      padding: 46px 36px;
-      background:
-        radial-gradient(580px 240px at 50% 0%, rgba(245, 166, 35, 0.16), transparent 72%),
-        linear-gradient(180deg, rgba(18, 24, 37, 0.95), rgba(10, 13, 20, 0.98));
-      border: 1px solid var(--amber-border);
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.56);
-    }
-    .waitlist-card h2 { text-align: center; margin-bottom: 10px; }
-    .waitlist-card .w-sub {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.97rem;
-      max-width: 520px;
-      margin: 0 auto 28px;
-    }
-
-    .interest-pills {
-      display: flex;
       flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-    .i-pill {
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border-hi);
-      background: rgba(255, 255, 255, 0.03);
+      gap: 10px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+      font-family: var(--mono);
+      font-size: 0.78rem;
       color: var(--muted);
+    }
+    .fix-toggle {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.08);
+      color: var(--green);
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .i-pill:hover { color: var(--text); border-color: var(--amber-border); }
-    .i-pill.active {
-      color: var(--amber-hi);
-      background: var(--amber-soft);
-      border-color: var(--amber);
+    .fix-toggle.done {
+      background: var(--green);
+      color: #052e16;
     }
+    .viewer-note {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .viewer-note strong {
+      display: block;
+      font-size: 0.94rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .viewer-note p {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .code {
+      font-family: var(--mono);
+      font-size: 0.81rem;
+      background: #070709;
+      padding: 10px 0;
+      overflow-x: auto;
+    }
+    .code div {
+      padding: 4px 18px;
+      white-space: pre;
+    }
+    .code .c { color: #71717a; }
+    .code .d { background: rgba(248, 113, 113, 0.10); color: #fca5a5; }
+    .code .a { background: rgba(52, 211, 153, 0.10); color: #86efac; }
+    .code .ok { background: rgba(52, 211, 153, 0.07); color: #a7f3d0; }
 
+    /* Plugins + Capabilities asymmetric editorial split */
+    .split {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .split { grid-template-columns: 1fr; }
+    }
+    .spec-list {
+      list-style: none;
+      border-top: 1px solid var(--line);
+    }
+    .spec-list li {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .spec-list h3 {
+      font-size: 0.95rem;
+      font-weight: 640;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .spec-list h3 code {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .spec-list p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .langs {
+      margin-top: 18px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--dim);
+      line-height: 1.8;
+    }
+    .langs strong { color: var(--muted); font-weight: 500; }
+
+    /* Bottom waitlist */
+    .waitlist-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 36px;
+      align-items: start;
+    }
+    @media (max-width: 760px) {
+      .waitlist-grid { grid-template-columns: 1fr; gap: 24px; }
+    }
     .w-form {
       display: grid;
-      gap: 12px;
-      max-width: 520px;
-      margin: 0 auto;
-    }
-    .w-row {
-      display: flex;
       gap: 10px;
     }
-    @media (max-width: 560px) { .w-row { flex-direction: column; } }
+    .w-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .i-pill {
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .i-pill:hover { color: var(--text); border-color: var(--line-hi); }
+    .i-pill.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .w-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) { .w-row { grid-template-columns: 1fr; } }
     .w-input {
       width: 100%;
-      background: rgba(7, 9, 14, 0.78);
-      border: 1px solid var(--border-hi);
-      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--line-hi);
+      border-radius: 8px;
       color: var(--text);
       font-family: inherit;
-      font-size: 0.93rem;
-      padding: 12px 15px;
+      font-size: 0.9rem;
+      padding: 10px 13px;
       outline: none;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .w-input:focus {
-      border-color: var(--amber);
-      box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.12);
-    }
+    .w-input:focus { border-color: var(--accent); }
     .w-input::placeholder { color: var(--dim); }
     textarea.w-input {
       resize: vertical;
-      min-height: 88px;
+      min-height: 84px;
       line-height: 1.5;
     }
     .w-submit {
-      width: 100%;
       border: none;
-      border-radius: 11px;
-      padding: 13px 22px;
-      font-size: 0.95rem;
-      font-weight: 700;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-size: 0.9rem;
+      font-weight: 650;
+      background: var(--accent);
+      color: #09090b;
       cursor: pointer;
-      color: #080a0f;
-      background: linear-gradient(135deg, #f8b845, #e68c16);
-      box-shadow: 0 10px 28px rgba(245, 166, 35, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      transition: transform 0.15s ease, box-shadow 0.18s ease;
+      justify-self: start;
     }
-    .w-submit:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 14px 36px rgba(245, 166, 35, 0.38);
-    }
-    .w-submit:disabled { opacity: 0.65; cursor: wait; }
+    .w-submit:hover { filter: brightness(1.06); }
+    .w-submit:disabled { opacity: 0.6; cursor: wait; }
     .w-msg {
-      text-align: center;
-      font-size: 0.86rem;
-      min-height: 1.4em;
+      font-size: 0.82rem;
       color: var(--dim);
+      min-height: 1.3em;
     }
-    .w-msg.ok { color: var(--green); font-weight: 600; }
+    .w-msg.ok { color: var(--green); }
     .w-msg.err { color: var(--red); }
     .hp { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
 
     footer {
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--line);
       padding: 28px 0 44px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 12px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--dim);
     }
     footer a { color: var(--muted); text-decoration: none; }
-    footer a:hover { color: var(--amber); }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .reveal.in { opacity: 1; transform: translateY(0); }
+    footer a:hover { color: var(--text); }
   </style>
 </head>
 <body>
-  <div class="ambient" aria-hidden="true">
-    <div class="ambient-grid"></div>
-    <div class="glow-1"></div>
-    <div class="glow-2"></div>
-    <div class="glow-3"></div>
-  </div>
-
-  <div class="nav-bar">
-    <nav>
+  <header>
+    <div class="nav">
       <a class="brand" href="#">
         <img src="assets/logo.png" alt="RuleMule" />
-        <span>Rule<em>Mule</em></span>
+        <span>RuleMule</span>
       </a>
       <div class="nav-links">
-        <a href="#why">Why</a>
-        <a href="#flow">How It Flows</a>
-        <a href="#scale">Benchmarks</a>
-        <a href="#example">Examples</a>
-        <a href="#plugins">Plugins</a>
+        <a href="#flow">How it works</a>
+        <a href="#numbers">Numbers</a>
+        <a href="#examples">Examples</a>
+        <a href="#architecture">Extensions</a>
+        <a class="join" href="#waitlist">Request access</a>
       </div>
-      <a class="nav-cta" href="#waitlist">Join Waitlist</a>
-    </nav>
-  </div>
+    </div>
+  </header>
 
   <div class="wrap">
     <section class="hero">
-      <div class="eyebrow"><span class="pulse"></span> Private Preview · Battle-ready out of the box · Tailored to your org</div>
-      <h1>
-        Stop review ping-pong<br />
-        <span class="grad">before the patch is sent.</span>
-      </h1>
-      <p class="hero-sub">
-        AI-written diffs look clean enough to ship — until they hit your teammates.<br />
-        <strong>RuleMule catches what linters miss, on the sender’s side, before upload.</strong>
+      <div class="hero-meta">Private preview</div>
+      <h1>Code review shouldn't be bots arguing with bots.</h1>
+      <p class="hero-copy">
+        Engineers write more code with AI every week. Most of it compiles, passes every linter, and looks fine at a glance, so subtle issues slip through and land on teammates.
+      </p>
+      <p class="hero-copy">
+        <strong>RuleMule runs on the author's side before upload.</strong> It works on day one across major languages, adapts to your own codebase through Meridian, and leaves human review for design and architecture.
       </p>
 
-      <form class="hero-form" data-signup-form="hero" novalidate>
+      <form class="inline-form" data-signup-form="hero" novalidate>
         <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" />
         <input type="email" name="email" placeholder="you@company.com" required autocomplete="email" aria-label="Work email" />
-        <button type="submit">Join Waitlist</button>
+        <button type="submit">Request access</button>
       </form>
-      <div class="form-note" data-signup-msg="hero">Early access, enterprise pilots, and licensing inquiries.</div>
+      <div class="form-status" data-signup-msg="hero">Early access, pilots, and investor inquiries.</div>
 
-      <div class="art-frame reveal in">
-        <div class="art-inner">
-          <img src="assets/hero-mule.jpg" alt="RuleMule filtering noisy code streams into clean verified diffs" />
-        </div>
+      <div class="media">
+        <img src="assets/hero-mule.jpg" alt="RuleMule" />
       </div>
     </section>
 
-    <section id="flow" class="sec reveal">
-      <div class="sec-head">
-        <div class="kicker">Review Flow</div>
-        <h2>Legacy AI ping-pong vs. stopped at the root.</h2>
-      </div>
+    <section id="flow" class="band">
+      <h2>Stop review churn before the diff leaves the machine.</h2>
+      <p class="sub">
+        Most review bots sit after upload, polluting threads and burning extra agent rounds. RuleMule runs before a teammate is ever notified.
+      </p>
 
-      <div class="flow-shell">
-        <div class="flow-bar">
-          <div class="flow-live">
-            <span class="flow-dot"></span>
-            <span>Simulated change: <b id="flow-status">Comparing review loops...</b></span>
-          </div>
-          <button type="button" class="flow-replay" id="flow-replay">Replay</button>
+      <div class="timeline-box">
+        <div class="tl-head">
+          <span id="tl-status">Simulating a multi-file change...</span>
+          <button type="button" id="tl-replay">Replay</button>
         </div>
 
-        <div class="lane lane-old">
-          <div class="lane-head">
-            <span class="lane-title">&#10005; Legacy AI Reviewer</span>
-            <span class="lane-meta">Slow · Generic noise · Ping-pong token burn</span>
+        <div class="tl-row">
+          <div class="tl-label">
+            <b>Typical PR review bot</b>
+            <span>After upload / repeated agent rounds</span>
           </div>
-          <div class="flow-track">
-            <div class="f-node" data-old="0">
-              <div class="f-step">1 · Push</div>
-              <h4>Diff Uploaded</h4>
-              <p>Every file blasted through generic full-model prompts.</p>
+          <div class="tl-steps">
+            <div class="step" data-old="0">
+              <small>01</small>
+              <strong>Diff uploaded</strong>
+              <p>AI-assisted patch looks clean and passes CI lint.</p>
             </div>
-            <div class="flow-conn"><div class="conn-line"><div class="conn-packet pkt-red"></div></div></div>
-            <div class="f-node" data-old="1">
-              <div class="f-step">2 · Noise</div>
-              <h4>Generic Bot Comments</h4>
-              <p>Walls of textbook nits; misses internal org invariants.</p>
+            <div class="step" data-old="1">
+              <small>02</small>
+              <strong>Bot comments</strong>
+              <p>Generic nits hit the thread; org invariants are missed.</p>
             </div>
-            <div class="flow-conn"><div class="conn-line"><div class="conn-packet pkt-red"></div></div></div>
-            <div class="f-node" data-old="2">
-              <div class="f-step">
-                3 · Churn
-                <svg class="spin-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-                  <polyline points="21 3 21 9 15 9" />
-                </svg>
-              </div>
-              <h4>Agent Ping-Pong</h4>
-              <p>Coding agent burns another round of tokens &amp; cycles re-patching.</p>
+            <div class="step" data-old="2">
+              <small>03 / loop</small>
+              <strong>Agent re-patches</strong>
+              <p>Another round of tokens and cycles spent answering the bot.</p>
             </div>
-            <div class="flow-conn"><div class="conn-line"><div class="conn-packet pkt-red"></div></div></div>
-            <div class="f-node" data-old="3">
-              <div class="f-step">4 · Fatigue</div>
-              <h4>Drained Human Review</h4>
-              <p>Senior engineer still leaves the same org-rule comments.</p>
+            <div class="step" data-old="3">
+              <small>04</small>
+              <strong>Human review</strong>
+              <p>Teammate still leaves the same architecture feedback.</p>
             </div>
           </div>
         </div>
 
-        <div class="lane lane-new">
-          <div class="lane-head">
-            <span class="lane-title">&#10003; RuleMule · Stopped at the Root (Sender Side)</span>
-            <span class="lane-meta">~27s before upload · Personalized per org · Human-first</span>
+        <div class="tl-row">
+          <div class="tl-label">
+            <b>RuleMule</b>
+            <span>Before upload / ~27s median</span>
           </div>
-          <div class="flow-track">
-            <div class="f-node" data-new="0">
-              <div class="f-step">1 · Local / Agent</div>
-              <h4>Checked Before Upload</h4>
-              <p>Runs on the developer's machine or inside the agent loop — never spamming the PR thread.</p>
+          <div class="tl-steps">
+            <div class="step" data-new="0">
+              <small>01</small>
+              <strong>Author side</strong>
+              <p>Runs locally or inside the coding agent before push.</p>
             </div>
-            <div class="flow-conn" data-conn="0"><div class="conn-line"><div class="conn-packet pkt-green"></div></div></div>
-            <div class="f-node" data-new="1">
-              <div class="f-step">2 · Org-Aware</div>
-              <h4>Repo Context Check</h4>
-              <p>Catches cross-file invariants, lifetimes, and org standards at the source.</p>
+            <div class="step" data-new="1">
+              <small>02</small>
+              <strong>Repo check</strong>
+              <p>Checks cross-file state, lifetimes, and org standards.</p>
             </div>
-            <div class="flow-conn" data-conn="1"><div class="conn-line"><div class="conn-packet pkt-green"></div></div></div>
-            <div class="f-node" data-new="2">
-              <div class="f-step">3 · Fixed Locally</div>
-              <h4>Clean Patch Sent</h4>
-              <p>Author applies ready fixes before the change ever leaves their workstation.</p>
+            <div class="step" data-new="2">
+              <small>03</small>
+              <strong>Fixed locally</strong>
+              <p>Concrete fixes applied before anyone is pinged.</p>
             </div>
-            <div class="flow-conn" data-conn="2"><div class="conn-line"><div class="conn-packet pkt-green"></div></div></div>
-            <div class="f-node" data-new="3">
-              <div class="f-step">4 · Humans</div>
-              <h4>Human-to-Human</h4>
-              <p>First review round goes straight to architecture, design, and shipping.</p>
+            <div class="step" data-new="3">
+              <small>04</small>
+              <strong>Human review</strong>
+              <p>Round one goes straight to design and shipping.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="why" class="sec reveal">
-      <div class="sec-head">
-        <div class="kicker">Why RuleMule</div>
-        <h2>Less bot-to-bot churn. More human engineering.</h2>
-      </div>
+    <section id="numbers" class="band">
+      <h2>Measured on a 35M+ line production monorepo.</h2>
+      <p class="sub">
+        Compared against running a full frontier-model review pipeline on 100 held-out multi-file changes with ~1,000 org checks enabled.
+      </p>
 
-      <div class="compare">
-        <div class="cmp-card cmp-old">
-          <span class="cmp-pill old">&#10005; Today</span>
-          <h3>Wasted tokens, noisy threads</h3>
-          <ul class="cmp-list">
-            <li><span class="mark x">&times;</span><span><strong>AI diffs look "good enough":</strong> subtle bugs slip past and land on teammates.</span></li>
-            <li><span class="mark x">&times;</span><span><strong>Bot-to-bot ping-pong:</strong> noisy comments trigger another round of agent token burn.</span></li>
-            <li><span class="mark x">&times;</span><span><strong>Senior reviewers exhausted:</strong> repeating org rules instead of talking design.</span></li>
-          </ul>
+      <div class="numbers">
+        <div class="num-cell">
+          <div class="num-val">2.8&times; faster</div>
+          <div class="num-label">Median turnaround per change</div>
+          <div class="num-detail">26.7s vs 75.6s</div>
         </div>
-
-        <div class="cmp-card cmp-new">
-          <span class="cmp-pill new">&#10003; RuleMule</span>
-          <h3>Stopped before upload</h3>
-          <ul class="cmp-list">
-            <li><span class="mark ok">&#10003;</span><span><strong>Sender-side pre-review:</strong> fixed locally or in the agent loop before anyone is pinged.</span></li>
-            <li><span class="mark ok">&#10003;</span><span><strong>Beyond linters:</strong> catches lifetimes, races, vacuous tests, and cross-file contracts.</span></li>
-            <li><span class="mark ok">&#10003;</span><span><strong>Human-to-human review:</strong> round one goes straight to architecture and shipping.</span></li>
-          </ul>
+        <div class="num-cell">
+          <div class="num-val">44% lower</div>
+          <div class="num-label">Inference spend per 100 changes</div>
+          <div class="num-detail">$35.43 vs $63.79</div>
+        </div>
+        <div class="num-cell">
+          <div class="num-val">2.8&times; more</div>
+          <div class="num-label">Ready-to-apply code fixes</div>
+          <div class="num-detail">151 vs 53 fixes</div>
         </div>
       </div>
+      <div class="footnote">Live benchmark walkthrough available during preview demos.</div>
     </section>
 
-    <section id="scale" class="sec reveal">
-      <div class="sec-head">
-        <div class="kicker">Battle-Tested</div>
-        <h2>Proven on one of the largest monorepos on earth.</h2>
-      </div>
-
-      <div class="metrics">
-        <div class="m-card">
-          <div class="m-num" data-count="35" data-suffix="M+">35M+</div>
-          <div class="m-lbl">Lines of Code Scale</div>
-          <div class="m-desc">Battle-tested on a massive, multi-language production monorepo.</div>
-        </div>
-        <div class="m-card">
-          <div class="m-num" data-count="1000" data-suffix="+">1,000+</div>
-          <div class="m-lbl">Invariants &amp; Guardrails</div>
-          <div class="m-desc">Cross-file safety, lifetimes, architecture, migrations, and org standards in parallel.</div>
-        </div>
-        <div class="m-card">
-          <div class="m-num">&lt;30s</div>
-          <div class="m-lbl">Fast Review Loop</div>
-          <div class="m-desc">Quick enough for pre-upload checks, stacked changes, and CI gates.</div>
-        </div>
-        <div class="m-card">
-          <div class="m-num">Private</div>
-          <div class="m-lbl">Cloud or Air-Gapped</div>
-          <div class="m-desc">Runs hybrid or fully on-prem with dramatically lower token burn.</div>
-        </div>
-      </div>
-
-      <div class="lang-bar">
-        <div class="lang-title">
-          Battle-Ready Out of the Box
-          <span>Works Day 1 across major languages — then easily optimized for your org</span>
-        </div>
-        <div class="lang-pills">
-          <span>C++ / C</span>
-          <span>TypeScript / JS</span>
-          <span>Java / Kotlin</span>
-          <span>Python</span>
-          <span>Go</span>
-          <span>Rust</span>
-          <span>Objective-C / Swift</span>
-          <span>Build &amp; Config</span>
-          <span class="any">+ any language</span>
-        </div>
-      </div>
-
-      <div class="bench-card">
-        <div class="bench-head">
-          <h3>Standard Frontier AI Review vs. RuleMule</h3>
-          <span>100 held-out production changes · 35M+ LOC monorepo</span>
-        </div>
-        <div class="bench-rows">
-          <div class="b-row">
-            <div class="b-name">Turnaround per change</div>
-            <div class="b-bars">
-              <div class="b-track"><span style="width:68px">Frontier</span><div class="b-rail"><div class="b-fill base" style="width:100%"></div></div><span style="width:48px;text-align:right">75.6s</span></div>
-              <div class="b-track"><span style="width:68px;color:var(--text)">RuleMule</span><div class="b-rail"><div class="b-fill mule" style="width:35%"></div></div><span style="width:48px;text-align:right;color:var(--text)">26.7s</span></div>
-            </div>
-            <div class="b-delta">2.8&times; faster</div>
-          </div>
-
-          <div class="b-row">
-            <div class="b-name">Spend / 100 changes</div>
-            <div class="b-bars">
-              <div class="b-track"><span style="width:68px">Frontier</span><div class="b-rail"><div class="b-fill base" style="width:100%"></div></div><span style="width:48px;text-align:right">$63.79</span></div>
-              <div class="b-track"><span style="width:68px;color:var(--text)">RuleMule</span><div class="b-rail"><div class="b-fill mule" style="width:56%"></div></div><span style="width:48px;text-align:right;color:var(--text)">$35.43</span></div>
-            </div>
-            <div class="b-delta">44% lower</div>
-          </div>
-
-          <div class="b-row">
-            <div class="b-name">Ready-to-apply fixes</div>
-            <div class="b-bars">
-              <div class="b-track"><span style="width:68px">Frontier</span><div class="b-rail"><div class="b-fill base" style="width:35%"></div></div><span style="width:48px;text-align:right">53</span></div>
-              <div class="b-track"><span style="width:68px;color:var(--text)">RuleMule</span><div class="b-rail"><div class="b-fill mule" style="width:100%"></div></div><span style="width:48px;text-align:right;color:var(--text)">151</span></div>
-            </div>
-            <div class="b-delta">2.8&times; more</div>
-          </div>
-        </div>
-        <div class="bench-foot">
-          <span>Works out of the box on Day 1, effortlessly optimized per org across ~1,000 invariants.</span>
-          <span>Live benchmark walkthrough available on request.</span>
-        </div>
-      </div>
-    </section>
-
-    <section id="example" class="sec reveal">
-      <div class="sec-head">
-        <div class="kicker">Beyond Linters</div>
-        <h2>Bugs that compile cleanly and pass every linter.</h2>
-      </div>
+    <section id="examples" class="band">
+      <h2>Issues that compile cleanly and pass every linter.</h2>
+      <p class="sub">
+        Static linters check local syntax. These are the semantic and cross-file bugs that slip past both linters and AI-assisted coding.
+      </p>
 
       <div class="tabs" role="tablist">
-        <button class="tab active" data-tab="lifetime" role="tab">C++ · Async Lifetime</button>
-        <button class="tab" data-tab="race" role="tab">TypeScript · Stale Race</button>
-        <button class="tab" data-tab="vacuous" role="tab">Java · Vacuous Test</button>
+        <button class="tab active" data-tab="lifetime" role="tab">C++ async lifetime</button>
+        <button class="tab" data-tab="race" role="tab">TypeScript stale race</button>
+        <button class="tab" data-tab="vacuous" role="tab">Java vacuous test</button>
       </div>
 
-      <div class="ide">
-        <div class="ide-top">
-          <div class="lights"><i></i><i></i><i></i></div>
+      <div class="viewer">
+        <div class="viewer-top">
           <span id="ex-file"></span>
-          <span id="ex-state" style="color: var(--amber); font-weight: 650;">1 finding</span>
+          <button type="button" class="fix-toggle" id="ex-btn">Apply fix</button>
         </div>
-        <div class="ide-body">
-          <div class="ide-meta">
-            <div class="badge-row">
-              <span class="badge b-amber" id="ex-rule"></span>
-              <span class="badge b-dim" id="ex-scope"></span>
-            </div>
-            <button class="fix-btn" id="ex-btn" type="button">Apply fix</button>
+        <div class="viewer-note">
+          <strong id="ex-title"></strong>
+          <p id="ex-note"></p>
+        </div>
+        <div class="code" id="ex-code"></div>
+      </div>
+    </section>
+
+    <section id="architecture" class="band">
+      <h2>Works on day one. Adapts to your org.</h2>
+      <p class="sub">
+        The core stays lean and language-agnostic. Everything specific to your codebase snaps in cleanly as an extension.
+      </p>
+
+      <div class="split">
+        <div class="media">
+          <img src="assets/plugins-core.jpg" alt="Modular extensions" />
+        </div>
+        <div>
+          <ul class="spec-list">
+            <li>
+              <h3>Hybrid rule config</h3>
+              <p>Combine deterministic static and AST checks with semantic AI checks in one config. Fast when a check can be mechanical, thorough when it cannot.</p>
+            </li>
+            <li>
+              <h3>Whole-repo context</h3>
+              <p>Inspects headers, callers, and build definitions outside the diff so findings reflect how the codebase actually behaves.</p>
+            </li>
+            <li>
+              <h3>Meridian <code>private</code></h3>
+              <p>Calibrates to your team's engineering bar over time as your codebase evolves, without manual rule upkeep.</p>
+            </li>
+            <li>
+              <h3>Your stack and compute</h3>
+              <p>Runs in the terminal, web UI, CI, stacked changes, or inside coding agents. Supports cloud, hybrid, and air-gapped on-prem compute.</p>
+            </li>
+          </ul>
+          <div class="langs">
+            <strong>Languages:</strong> C++ / C, TypeScript / JS, Java / Kotlin, Python, Go, Rust, Objective-C / Swift, build and config files.
           </div>
-          <div class="ide-title" id="ex-title"></div>
-          <p class="ide-note" id="ex-note"></p>
-          <div class="code-box" id="ex-code"></div>
         </div>
       </div>
     </section>
 
-    <section id="plugins" class="sec reveal">
-      <div class="sec-head">
-        <div class="kicker">Modular Architecture</div>
-        <h2>Plugs into your stack.</h2>
-      </div>
-
-      <div class="art-frame">
-        <div class="art-inner">
-          <img src="assets/plugins-core.jpg" alt="Modular plugin architecture" />
-        </div>
-      </div>
-
-      <div class="p-grid">
-        <article class="p-card">
-          <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><span class="p-tag">Hybrid Rules</span></div>
-          <h3>Static, AST &amp; AI Rules</h3>
-          <p>Mix deterministic AST checks and AI semantic rules in one org config.</p>
-        </article>
-        <article class="p-card">
-          <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><span class="p-tag">Context</span></div>
-          <h3>Whole-Repo Context</h3>
-          <p>Reads headers, callers, and build targets outside the diff.</p>
-        </article>
-        <article class="p-card">
-          <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div><span class="p-tag">Private Engine</span></div>
-          <h3>Meridian</h3>
-          <p>Calibrates to your team's engineering bar automatically as your codebase evolves.</p>
-        </article>
-        <article class="p-card">
-          <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div><span class="p-tag">Compute</span></div>
-          <h3>Flexible Routing</h3>
-          <p>Bring your own enterprise accounts, pools, or private self-hosted compute.</p>
-        </article>
-        <article class="p-card">
-          <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></div><span class="p-tag">Surfaces</span></div>
-          <h3>CLI, TUI, Web &amp; Stacks</h3>
-          <p>Runs locally, in CI, in agent loops, and across stacked changes.</p>
-        </article>
-        <article class="p-card">
-          <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></div><span class="p-tag">Modular</span></div>
-          <h3>Drop-In Plugins</h3>
-          <p>Add custom analyzers, internal VCS adapters, and org hooks cleanly.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="waitlist" class="waitlist-sec reveal">
-      <div class="waitlist-card">
-        <h2>Request Private Preview</h2>
-        <p class="w-sub">
-          Early access, enterprise pilots, licensing, or strategic inquiries.
-        </p>
-
-        <div class="interest-pills" role="group" aria-label="Area of interest">
-          <button type="button" class="i-pill active" data-interest="Early Access">Early Access</button>
-          <button type="button" class="i-pill" data-interest="Enterprise Pilot">Enterprise Pilot</button>
-          <button type="button" class="i-pill" data-interest="Investors">Investors</button>
-          <button type="button" class="i-pill" data-interest="Licensing / Strategic">Licensing / Strategic</button>
+    <section id="waitlist" class="band">
+      <div class="waitlist-grid">
+        <div>
+          <h2>Request private preview.</h2>
+          <p class="sub" style="margin-bottom: 0;">
+            Leave your work email and a short note. Open to engineering teams, pilot partners, and investors.
+          </p>
         </div>
 
         <form class="w-form" data-signup-form="main" novalidate>
           <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" />
-          <input type="hidden" name="interest" id="interest-input" value="Early Access" />
-          <div class="w-row">
-            <input class="w-input" type="email" name="email" placeholder="Work email (you@company.com)" required autocomplete="email" />
-            <input class="w-input" type="text" name="org" placeholder="Company / Team (optional)" autocomplete="organization" />
+          <input type="hidden" name="interest" id="interest-input" value="Early access" />
+          <div class="w-pills" role="group" aria-label="Area of interest">
+            <button type="button" class="i-pill active" data-interest="Early access">Early access</button>
+            <button type="button" class="i-pill" data-interest="Enterprise pilot">Enterprise pilot</button>
+            <button type="button" class="i-pill" data-interest="Investors">Investors</button>
+            <button type="button" class="i-pill" data-interest="Licensing / strategic">Licensing / strategic</button>
           </div>
-          <textarea class="w-input" name="note" rows="3" placeholder="Tell us about your team, languages, repo scale, or inquiry (optional)"></textarea>
-          <button class="w-submit" type="submit">Join the Waitlist</button>
-          <div class="w-msg" data-signup-msg="main">No spam. Only reached out to when preview spots open.</div>
+          <div class="w-row">
+            <input class="w-input" type="email" name="email" placeholder="Work email" required autocomplete="email" />
+            <input class="w-input" type="text" name="org" placeholder="Company or fund (optional)" autocomplete="organization" />
+          </div>
+          <textarea class="w-input" name="note" rows="3" placeholder="Team size, languages, or what you're looking for (optional)"></textarea>
+          <button class="w-submit" type="submit">Join waitlist</button>
+          <div class="w-msg" data-signup-msg="main"></div>
         </form>
       </div>
     </section>
 
     <footer>
-      <span>&copy; 2026 RuleMule · Private Preview</span>
-      <a href="#waitlist">Join Waitlist</a>
+      <span>&copy; 2026 RuleMule</span>
+      <a href="#waitlist">Request access</a>
     </footer>
   </div>
 
   <script>
-    // =========================================================================
-    // Waitlist Signup Endpoint Config (set ONE of these to activate live storage)
-    //   1) Formspree:  const FORMSPREE_ENDPOINT = "https://formspree.io/f/YOUR_ID";
-    //   2) Web3Forms:  const WEB3FORMS_ACCESS_KEY = "YOUR-UUID-ACCESS-KEY";
-    // =========================================================================
     const FORMSPREE_ENDPOINT = "https://formspree.io/f/xkjbvzla";
-    const WEB3FORMS_ACCESS_KEY = "";
 
-    // Cursor spotlight on plugin cards
-    document.querySelectorAll(".p-card").forEach((card) => {
-      card.addEventListener("mousemove", (e) => {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-        card.style.setProperty("--my", `${e.clientY - r.top}px`);
-      });
-    });
-
-    // Scroll reveal + metric count-up
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("in");
-          entry.target.querySelectorAll("[data-count]").forEach((el) => {
-            if (el.dataset.done) return;
-            el.dataset.done = "1";
-            const target = Number(el.dataset.count);
-            const suffix = el.dataset.suffix || "";
-            const start = performance.now();
-            const tick = (now) => {
-              const p = Math.min(1, (now - start) / 900);
-              const val = Math.round(target * (1 - Math.pow(1 - p, 3)));
-              el.textContent = (target >= 1000 ? val.toLocaleString() : val) + suffix;
-              if (p < 1) requestAnimationFrame(tick);
-            };
-            requestAnimationFrame(tick);
-          });
-        });
-      },
-      { threshold: 0.14 }
-    );
-    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
-
-    // Interest pill selector
+    // Interest selector
     const interestInput = document.getElementById("interest-input");
     document.querySelectorAll(".i-pill").forEach((pill) => {
       pill.addEventListener("click", () => {
@@ -1474,34 +832,7 @@
       });
     });
 
-    // Waitlist submission handler (Formspree or Web3Forms)
-    async function submitSignup(payload) {
-      if (FORMSPREE_ENDPOINT) {
-        const res = await fetch(FORMSPREE_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (!res.ok) throw new Error("Signup service returned an error.");
-        return true;
-      }
-      if (WEB3FORMS_ACCESS_KEY) {
-        const res = await fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            access_key: WEB3FORMS_ACCESS_KEY,
-            subject: `RuleMule Waitlist: ${payload.interest || "Early Access"}`,
-            ...payload,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.success) throw new Error(data.message || "Signup failed.");
-        return true;
-      }
-      return false; // Endpoint not yet configured
-    }
-
+    // Waitlist forms
     document.querySelectorAll("[data-signup-form]").forEach((form) => {
       const id = form.dataset.signupForm;
       const msg = document.querySelector(`[data-signup-msg="${id}"]`);
@@ -1509,52 +840,48 @@
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const fd = new FormData(form);
-        if (fd.get("_gotcha")) return; // Honeypot
+        if (fd.get("_gotcha")) return;
         const email = String(fd.get("email") || "").trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          msg.textContent = "Please enter a valid work email address.";
-          msg.className = msg.className.replace(/\b(ok|err)\b/g, "").trim() + " err";
+          msg.textContent = "Enter a valid work email.";
+          msg.className = (id === "hero" ? "form-status" : "w-msg") + " err";
           return;
         }
-        const origText = btn.textContent;
+        const orig = btn.textContent;
         btn.disabled = true;
-        btn.textContent = "Joining...";
+        btn.textContent = "Sending...";
         try {
-          const sent = await submitSignup({
-            email,
-            interest: String(fd.get("interest") || "Early Access"),
-            org: String(fd.get("org") || "").trim(),
-            note: String(fd.get("note") || "").trim(),
-            source: id,
+          const res = await fetch(FORMSPREE_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              email,
+              interest: String(fd.get("interest") || "Early access"),
+              org: String(fd.get("org") || "").trim(),
+              note: String(fd.get("note") || "").trim(),
+              source: id,
+            }),
           });
-          if (sent) {
-            form.reset();
-            msg.textContent = "You're on the list. We'll be in touch as preview spots open.";
-            msg.className = msg.className.replace(/\b(ok|err)\b/g, "").trim() + " ok";
-            btn.textContent = "Joined ✓";
-          } else {
-            msg.textContent = "Waitlist endpoint is being finalized — check back shortly.";
-            msg.className = msg.className.replace(/\b(ok|err)\b/g, "").trim() + " err";
-            btn.disabled = false;
-            btn.textContent = origText;
-          }
+          if (!res.ok) throw new Error();
+          form.reset();
+          msg.textContent = "You're on the list. We'll reach out shortly.";
+          msg.className = (id === "hero" ? "form-status" : "w-msg") + " ok";
+          btn.textContent = "Joined";
         } catch {
-          msg.textContent = "Could not submit right now. Please try again in a moment.";
-          msg.className = msg.className.replace(/\b(ok|err)\b/g, "").trim() + " err";
+          msg.textContent = "Could not submit right now. Try again in a moment.";
+          msg.className = (id === "hero" ? "form-status" : "w-msg") + " err";
           btn.disabled = false;
-          btn.textContent = origText;
+          btn.textContent = orig;
         }
       });
     });
 
-    // Grounded, linter-impossible interactive diff examples
+    // Real semantic code examples
     const EXAMPLES = {
       lifetime: {
         file: "src/sync/account_sync_service.cc:214",
-        rule: "org/async-callback-lifetime",
-        scope: "C++ · Cross-File Ownership",
         title: "Raw `this` captured in a delayed task whose scheduler outlives the service.",
-        note: "Compiles cleanly with zero warnings, but triggers a use-after-free if AccountSyncService tears down before the retry fires. Guard with a weak handle.",
+        note: "Compiles with zero warnings. Triggers a use-after-free if AccountSyncService tears down before the retry fires.",
         before: [
           { t: "c", s: "void AccountSyncService::ScheduleRetry(std::chrono::seconds delay) {" },
           { t: "d", s: "-  scheduler_->PostDelayed(delay, [this] { FlushPendingBatch(); });" },
@@ -1565,18 +892,16 @@
         ],
         after: [
           { t: "c", s: "void AccountSyncService::ScheduleRetry(std::chrono::seconds delay) {" },
-          { t: "ok", s: "✓  scheduler_->PostDelayed(delay, [weak = weak_factory_.GetWeakPtr()] {" },
-          { t: "ok", s: "✓    if (weak) weak->FlushPendingBatch();" },
-          { t: "ok", s: "✓  });" },
+          { t: "ok", s: "   scheduler_->PostDelayed(delay, [weak = weak_factory_.GetWeakPtr()] {" },
+          { t: "ok", s: "     if (weak) weak->FlushPendingBatch();" },
+          { t: "ok", s: "   });" },
           { t: "c", s: "}" }
         ]
       },
       race: {
         file: "web/editor/document_loader.ts:67",
-        rule: "org/guard-stale-async-state",
-        scope: "TypeScript · Async State",
-        title: "Out-of-order fetch response can overwrite a newer selected document.",
-        note: "Valid strict TypeScript, no linter error — if a user switches tabs quickly, an earlier slow request resolves last and clobbers activeDoc.",
+        title: "Out-of-order fetch response overwrites a newer selected document.",
+        note: "Valid strict TypeScript with zero lint warnings. Switching tabs quickly lets an older slow response clobber activeDoc.",
         before: [
           { t: "c", s: "async selectDocument(docId: string): Promise<void> {" },
           { t: "a", s: "+  const seq = ++this.loadSeq;" },
@@ -1588,9 +913,9 @@
         ],
         after: [
           { t: "c", s: "async selectDocument(docId: string): Promise<void> {" },
-          { t: "ok", s: "✓  const seq = ++this.loadSeq;" },
+          { t: "ok", s: "   const seq = ++this.loadSeq;" },
           { t: "c", s: "   const doc = await this.client.fetchDocument(docId);" },
-          { t: "ok", s: "✓  if (seq !== this.loadSeq) return;" },
+          { t: "ok", s: "   if (seq !== this.loadSeq) return;" },
           { t: "c", s: "   this.activeDoc = doc;" },
           { t: "c", s: "   this.render();" },
           { t: "c", s: "}" }
@@ -1598,10 +923,8 @@
       },
       vacuous: {
         file: "tests/billing/RetryPolicyTest.java:94",
-        rule: "org/no-vacuous-early-return-mock",
-        scope: "Java · Cross-File Test Logic",
-        title: "Test passes vacuously: unstubbed clock hits deadline guard before attempt check.",
-        note: "mClock.nowMillis() defaults to 0L, so (0L >= deadlineMs) returns false inside shouldRetry() before maxAttempts() is ever evaluated.",
+        title: "Test passes vacuously because unstubbed clock trips the deadline guard first.",
+        note: "mClock.nowMillis() defaults to 0L, so (0L >= deadlineMs) returns false inside shouldRetry() before maxAttempts() ever runs.",
         before: [
           { t: "c", s: "@Test" },
           { t: "c", s: "public void stopsRetryingAfterMaxAttempts() {" },
@@ -1615,37 +938,30 @@
           { t: "c", s: "@Test" },
           { t: "c", s: "public void stopsRetryingAfterMaxAttempts() {" },
           { t: "c", s: "  when(mConfig.maxAttempts()).thenReturn(2);" },
-          { t: "ok", s: "✓  when(mClock.nowMillis()).thenReturn(1_000L);" },
-          { t: "ok", s: "✓  assertFalse(mPolicy.shouldRetry(/*attempt=*/ 3, /*deadlineMs=*/ 5_000L));" },
+          { t: "ok", s: "   when(mClock.nowMillis()).thenReturn(1_000L);" },
+          { t: "ok", s: "   assertFalse(mPolicy.shouldRetry(/*attempt=*/ 3, /*deadlineMs=*/ 5_000L));" },
           { t: "c", s: "}" }
         ]
       }
     };
 
-    let tab = "lifetime";
+    let curTab = "lifetime";
     let fixed = false;
     const fEl = document.getElementById("ex-file");
-    const sEl = document.getElementById("ex-state");
-    const rEl = document.getElementById("ex-rule");
-    const scEl = document.getElementById("ex-scope");
     const tEl = document.getElementById("ex-title");
     const nEl = document.getElementById("ex-note");
     const cEl = document.getElementById("ex-code");
     const bEl = document.getElementById("ex-btn");
 
-    function render() {
-      const ex = EXAMPLES[tab];
+    function renderEx() {
+      const ex = EXAMPLES[curTab];
       fEl.textContent = ex.file;
-      rEl.textContent = ex.rule;
-      scEl.textContent = ex.scope;
       tEl.textContent = ex.title;
       nEl.textContent = ex.note;
       cEl.innerHTML = (fixed ? ex.after : ex.before)
         .map((l) => `<div class="${l.t}">${l.s.replace(/</g, "&lt;")}</div>`)
         .join("");
-      sEl.textContent = fixed ? "patched ✓" : "1 finding";
-      sEl.style.color = fixed ? "var(--green)" : "var(--amber)";
-      bEl.textContent = fixed ? "Applied ✓" : "Apply fix";
+      bEl.textContent = fixed ? "Applied" : "Apply fix";
       bEl.classList.toggle("done", fixed);
     }
 
@@ -1653,58 +969,49 @@
       el.addEventListener("click", () => {
         document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
         el.classList.add("active");
-        tab = el.dataset.tab;
+        curTab = el.dataset.tab;
         fixed = false;
-        render();
+        renderEx();
       });
     });
-
     bEl.addEventListener("click", () => {
       fixed = !fixed;
-      render();
+      renderEx();
     });
+    renderEx();
 
-    render();
-
-    // Dual Flow Stepper: Legacy ping-pong (bounces back!) vs RuleMule straight-line finish
-    const FLOW_FRAMES = [
-      { old: 0, mule: 0, text: "Diff pushed — both pipelines receive the same multi-file change" },
-      { old: 1, mule: 1, text: "Legacy bot fires noisy comments · RuleMule checks org invariants in context" },
-      { old: 2, mule: 2, text: "Legacy agent burns tokens re-patching · RuleMule delivers ready-to-apply fixes" },
-      { old: 1, mule: 3, text: "Legacy loops back for another round · RuleMule hands clean code to humans (<27s)" },
-      { old: 2, mule: 3, text: "Legacy still spinning in agent churn · Teammates already reviewing design" },
-      { old: 3, mule: 3, text: "Legacy finishes late & noisy · RuleMule done cleanly in one pass" }
+    // Timeline stepper
+    const FRAMES = [
+      { o: 0, n: 0, s: "Same multi-file diff enters both workflows." },
+      { o: 1, n: 1, s: "PR bot posts generic nits. RuleMule checks repo invariants locally." },
+      { o: 2, n: 2, s: "PR bot triggers an agent re-patch. RuleMule applies concrete fixes before push." },
+      { o: 1, n: 3, s: "PR bot loops for another round. RuleMule is ready for human design review (~27s)." },
+      { o: 2, n: 3, s: "PR bot still burning extra tokens. Teammates are already reviewing design." },
+      { o: 3, n: 3, s: "Done." }
     ];
-    const oldNodes = Array.from(document.querySelectorAll("[data-old]"));
-    const newNodes = Array.from(document.querySelectorAll("[data-new]"));
-    const fStatus = document.getElementById("flow-status");
-    let fIdx = 0;
-    let fTimer = null;
+    const oSteps = Array.from(document.querySelectorAll("[data-old]"));
+    const nSteps = Array.from(document.querySelectorAll("[data-new]"));
+    const tlStatus = document.getElementById("tl-status");
+    let fi = 0;
+    let timer = null;
 
-    function setFlowStep(i) {
-      fIdx = i % FLOW_FRAMES.length;
-      const fr = FLOW_FRAMES[fIdx];
-      oldNodes.forEach((n, idx) => {
-        n.classList.toggle("active-red", idx === fr.old);
+    function showFrame(i) {
+      fi = i % FRAMES.length;
+      const fr = FRAMES[fi];
+      oSteps.forEach((el, idx) => el.classList.toggle("on-old", idx === fr.o));
+      nSteps.forEach((el, idx) => {
+        el.classList.remove("on-new", "on-done");
+        if (idx === fr.n) el.classList.add(idx === 3 ? "on-done" : "on-new");
       });
-      newNodes.forEach((n, idx) => {
-        n.classList.remove("active-amber", "active-green");
-        if (idx === fr.mule) {
-          n.classList.add(idx === 3 ? "active-green" : "active-amber");
-        }
-      });
-      if (fStatus) fStatus.textContent = fr.text;
+      tlStatus.textContent = fr.s;
     }
-
-    function startFlowLoop() {
-      if (fTimer) clearInterval(fTimer);
-      setFlowStep(0);
-      fTimer = setInterval(() => setFlowStep(fIdx + 1), 2200);
+    function startTimeline() {
+      if (timer) clearInterval(timer);
+      showFrame(0);
+      timer = setInterval(() => showFrame(fi + 1), 2200);
     }
-
-    const fReplay = document.getElementById("flow-replay");
-    if (fReplay) fReplay.addEventListener("click", startFlowLoop);
-    startFlowLoop();
+    document.getElementById("tl-replay").addEventListener("click", startTimeline);
+    startTimeline();
   </script>
 </body>
 </html>
