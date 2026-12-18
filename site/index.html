@@ -1085,8 +1085,8 @@
         Stop review ping-pong at the root — <span class="grad">before the patch is sent.</span>
       </h1>
       <p class="hero-sub">
-        Don't fight bot-to-bot review churn in the PR thread after the damage is done. Linters catch syntax; coding agents still emit subtle lifetime, race, and architectural bugs.
-        <strong>RuleMule runs on the developer's &amp; agent's side before upload</strong> — catching staff-engineer-level issues at the source so teammates only see clean, review-ready changes.
+        When engineers build with AI, patches look clean, compile cleanly, and pass every linter — so it’s easy to let subtle bugs slip through and hit upload. That shifts the burden onto teammates and sparks endless bot-to-bot review churn.
+        <strong>RuleMule runs on the sender’s side before upload</strong> — catching the staff-engineer-level issues that slip past AI-assisted coding so changes arrive genuinely review-ready.
       </p>
 
       <form class="hero-form" data-signup-form="hero" novalidate>
@@ -1207,9 +1207,9 @@
           <span class="cmp-pill old">&#10005; The AI Review Loop Today</span>
           <h3>Wasted tokens, wasted cycles, tired reviewers</h3>
           <ul class="cmp-list">
-            <li><span class="mark x">&times;</span><span><strong>Endless ping-pong:</strong> agents push diffs, generic review bots fire noisy comments, agents burn more cycles and tokens "fixing" them.</span></li>
-            <li><span class="mark x">&times;</span><span><strong>Blind to your codebase:</strong> off-the-shelf tools don't know your internal APIs, migrations, or the scars your team learned the hard way.</span></li>
-            <li><span class="mark x">&times;</span><span><strong>Senior engineers stuck policing basics:</strong> repeating the same comment for the tenth time instead of talking design.</span></li>
+            <li><span class="mark x">&times;</span><span><strong>AI code looks "good enough" to ship:</strong> when agents write plausible, green-build diffs, engineers naturally let them slide — silently shifting subtle bugs onto teammates.</span></li>
+            <li><span class="mark x">&times;</span><span><strong>Endless ping-pong after upload:</strong> generic review bots reply with noisy nits, agents burn more cycles and tokens "fixing" them, and real org invariants still slip through.</span></li>
+            <li><span class="mark x">&times;</span><span><strong>Senior engineers stuck policing basics:</strong> repeating the same architecture and safety feedback instead of having real design conversations.</span></li>
           </ul>
         </div>
 
