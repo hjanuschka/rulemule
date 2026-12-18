@@ -713,6 +713,11 @@
       box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.12);
     }
     .w-input::placeholder { color: var(--dim); }
+    textarea.w-input {
+      resize: vertical;
+      min-height: 88px;
+      line-height: 1.5;
+    }
     .w-submit {
       width: 100%;
       border: none;
@@ -990,7 +995,7 @@
             <input class="w-input" type="email" name="email" placeholder="Work email (you@company.com)" required autocomplete="email" />
             <input class="w-input" type="text" name="org" placeholder="Company / Team (optional)" autocomplete="organization" />
           </div>
-          <input class="w-input" type="text" name="note" placeholder="Primary languages or repo scale (optional)" />
+          <textarea class="w-input" name="note" rows="3" placeholder="Tell us about your team, languages, repo scale, or inquiry (optional)"></textarea>
           <button class="w-submit" type="submit">Join the Waitlist</button>
           <div class="w-msg" data-signup-msg="main">No spam. Only reached out to when preview spots open.</div>
         </form>
