@@ -1080,13 +1080,13 @@
 
   <div class="wrap">
     <section class="hero">
-      <div class="eyebrow"><span class="pulse"></span> Private Preview · Beyond static linters &amp; generic AI bots</div>
+      <div class="eyebrow"><span class="pulse"></span> Private Preview · Author-side pre-review · Stop churn at the root</div>
       <h1>
-        Staff-engineer judgment, <span class="grad">before every human review.</span>
+        Stop review ping-pong at the root — <span class="grad">before the patch is sent.</span>
       </h1>
       <p class="hero-sub">
-        Linters catch syntax. Coding agents generate plausible diffs that still break lifetimes, cross-file contracts, and team architecture — triggering endless bot-to-bot churn.
-        <strong>RuleMule encodes your org's real engineering judgment</strong> so changes arrive clean and review returns to human-to-human design.
+        Don't fight bot-to-bot review churn in the PR thread after the damage is done. Linters catch syntax; coding agents still emit subtle lifetime, race, and architectural bugs.
+        <strong>RuleMule runs on the developer's &amp; agent's side before upload</strong> — catching staff-engineer-level issues at the source so teammates only see clean, review-ready changes.
       </p>
 
       <form class="hero-form" data-signup-form="hero" novalidate>
@@ -1161,32 +1161,32 @@
 
         <div class="lane lane-new">
           <div class="lane-head">
-            <span class="lane-title">&#10003; RuleMule</span>
-            <span class="lane-meta">~27s typical · Personalized per org · Human-first</span>
+            <span class="lane-title">&#10003; RuleMule · Stopped at the Root (Sender Side)</span>
+            <span class="lane-meta">~27s before upload · Personalized per org · Human-first</span>
           </div>
           <div class="flow-track">
             <div class="f-node" data-new="0">
-              <div class="f-step">1 · Change</div>
-              <h4>Diff Enters</h4>
-              <p>Evaluated locally or in CI with your org's rule pack.</p>
+              <div class="f-step">1 · Local / Agent</div>
+              <h4>Checked Before Upload</h4>
+              <p>Runs on the developer's machine or inside the agent loop — never spamming the PR thread.</p>
             </div>
             <div class="flow-conn" data-conn="0"><div class="conn-line"><div class="conn-packet pkt-green"></div></div></div>
             <div class="f-node" data-new="1">
               <div class="f-step">2 · Org-Aware</div>
               <h4>Repo Context Check</h4>
-              <p>Verifies real codebase invariants while staying quiet on clean code.</p>
+              <p>Catches cross-file invariants, lifetimes, and org standards at the source.</p>
             </div>
             <div class="flow-conn" data-conn="1"><div class="conn-line"><div class="conn-packet pkt-green"></div></div></div>
             <div class="f-node" data-new="2">
-              <div class="f-step">3 · Fix Ready</div>
-              <h4>Actionable Patch</h4>
-              <p>Concise findings with ready-to-apply fixes before upload.</p>
+              <div class="f-step">3 · Fixed Locally</div>
+              <h4>Clean Patch Sent</h4>
+              <p>Author applies ready fixes before the change ever leaves their workstation.</p>
             </div>
             <div class="flow-conn" data-conn="2"><div class="conn-line"><div class="conn-packet pkt-green"></div></div></div>
             <div class="f-node" data-new="3">
               <div class="f-step">4 · Humans</div>
               <h4>Human-to-Human</h4>
-              <p>Teammates spend review time on architecture and shipping.</p>
+              <p>First review round goes straight to architecture, design, and shipping.</p>
             </div>
           </div>
         </div>
@@ -1215,11 +1215,11 @@
 
         <div class="cmp-card cmp-new">
           <span class="cmp-pill new">&#10003; With RuleMule</span>
-          <h3>Engineering judgment automated. Human focus restored.</h3>
+          <h3>Stopped at the root. Human focus restored.</h3>
           <ul class="cmp-list">
+            <li><span class="mark ok">&#10003;</span><span><strong>Fixed on the sender's side before upload:</strong> catches issues locally or inside the coding-agent loop — eliminating PR-thread churn before it ever starts.</span></li>
             <li><span class="mark ok">&#10003;</span><span><strong>Way beyond static linters:</strong> understands cross-file state, async lifetimes, vacuous tests, and your org's architectural invariants — not just syntax.</span></li>
-            <li><span class="mark ok">&#10003;</span><span><strong>Personalized per organization:</strong> shaped around your codebase, internal APIs, and senior-engineer review bar — never generic boilerplate.</span></li>
-            <li><span class="mark ok">&#10003;</span><span><strong>Back to human-to-human review:</strong> settles repeat engineering issues with concrete fixes up front, freeing teammates for the creative, hard, fun parts of building.</span></li>
+            <li><span class="mark ok">&#10003;</span><span><strong>Back to human-to-human review:</strong> patches land clean on round one, freeing teammates for the creative, hard, fun parts of building software.</span></li>
           </ul>
         </div>
       </div>
