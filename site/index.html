@@ -1324,9 +1324,9 @@
       </div>
 
       <div class="tabs" role="tablist">
-        <button class="tab active" data-tab="lifetime" role="tab">C++ · Hot-Path API</button>
-        <button class="tab" data-tab="crossfile" role="tab">Java · Cross-File State</button>
-        <button class="tab" data-tab="build" role="tab">Build · Moved Target</button>
+        <button class="tab active" data-tab="lifetime" role="tab">C++ · Async Lifetime</button>
+        <button class="tab" data-tab="race" role="tab">TypeScript · Stale Race</button>
+        <button class="tab" data-tab="vacuous" role="tab">Java · Vacuous Test</button>
       </div>
 
       <div class="ide">
@@ -1549,58 +1549,77 @@
       });
     });
 
-    // Grounded interactive diff examples
+    // Grounded, linter-impossible interactive diff examples
     const EXAMPLES = {
       lifetime: {
-        file: "src/net/request_router.cc:142",
-        rule: "org/hot-path-string-view",
-        scope: "C++ · Per-Org Rule",
-        title: "Avoid allocating a std::string copy on a read-only hot path.",
-        note: "Prefer std::string_view for non-owning string parameters when the callee does not store or null-terminate the value.",
+        file: "src/sync/account_sync_service.cc:214",
+        rule: "org/async-callback-lifetime",
+        scope: "C++ · Cross-File Ownership",
+        title: "Raw `this` captured in a delayed task whose scheduler outlives the service.",
+        note: "Compiles cleanly with zero warnings, but triggers a use-after-free if AccountSyncService tears down before the retry fires. Guard with a weak handle.",
         before: [
-          { t: "c", s: "  // Called per incoming request" },
-          { t: "d", s: "- bool MatchRoute(const std::string& path, RouteTable& table);" },
-          { t: "a", s: "+ bool MatchRoute(std::string_view path, RouteTable& table);" }
+          { t: "c", s: "void AccountSyncService::ScheduleRetry(std::chrono::seconds delay) {" },
+          { t: "d", s: "-  scheduler_->PostDelayed(delay, [this] { FlushPendingBatch(); });" },
+          { t: "a", s: "+  scheduler_->PostDelayed(delay, [weak = weak_factory_.GetWeakPtr()] {" },
+          { t: "a", s: "+    if (weak) weak->FlushPendingBatch();" },
+          { t: "a", s: "+  });" },
+          { t: "c", s: "}" }
         ],
         after: [
-          { t: "c", s: "  // Called per incoming request" },
-          { t: "ok", s: "✓ bool MatchRoute(std::string_view path, RouteTable& table);" }
+          { t: "c", s: "void AccountSyncService::ScheduleRetry(std::chrono::seconds delay) {" },
+          { t: "ok", s: "✓  scheduler_->PostDelayed(delay, [weak = weak_factory_.GetWeakPtr()] {" },
+          { t: "ok", s: "✓    if (weak) weak->FlushPendingBatch();" },
+          { t: "ok", s: "✓  });" },
+          { t: "c", s: "}" }
         ]
       },
-      crossfile: {
-        file: "android/ui/SessionController.java:88",
-        rule: "org/preserve-lifecycle-observer",
-        scope: "Java · Cross-File Context",
-        title: "Resetting state here drops an active listener expected by callers.",
-        note: "Callers across 9 views rely on pending metrics being cleared without detaching the active lifecycle observer.",
+      race: {
+        file: "web/editor/document_loader.ts:67",
+        rule: "org/guard-stale-async-state",
+        scope: "TypeScript · Async State",
+        title: "Out-of-order fetch response can overwrite a newer selected document.",
+        note: "Valid strict TypeScript, no linter error — if a user switches tabs quickly, an earlier slow request resolves last and clobbers activeDoc.",
         before: [
-          { t: "c", s: "  public void onTabHidden() {" },
-          { t: "d", s: "-   mTracker.resetAll();" },
-          { t: "a", s: "+   mTracker.clearPendingMetrics();" },
-          { t: "c", s: "  }" }
+          { t: "c", s: "async selectDocument(docId: string): Promise<void> {" },
+          { t: "a", s: "+  const seq = ++this.loadSeq;" },
+          { t: "c", s: "   const doc = await this.client.fetchDocument(docId);" },
+          { t: "a", s: "+  if (seq !== this.loadSeq) return;" },
+          { t: "c", s: "   this.activeDoc = doc;" },
+          { t: "c", s: "   this.render();" },
+          { t: "c", s: "}" }
         ],
         after: [
-          { t: "c", s: "  public void onTabHidden() {" },
-          { t: "ok", s: "✓   mTracker.clearPendingMetrics();" },
-          { t: "c", s: "  }" }
+          { t: "c", s: "async selectDocument(docId: string): Promise<void> {" },
+          { t: "ok", s: "✓  const seq = ++this.loadSeq;" },
+          { t: "c", s: "   const doc = await this.client.fetchDocument(docId);" },
+          { t: "ok", s: "✓  if (seq !== this.loadSeq) return;" },
+          { t: "c", s: "   this.activeDoc = doc;" },
+          { t: "c", s: "   this.render();" },
+          { t: "c", s: "}" }
         ]
       },
-      build: {
-        file: "services/sync/BUILD:34",
-        rule: "org/migrate-moved-target-deps",
-        scope: "Build · Stacked Series",
-        title: "Stale build dependency left behind after moving source file.",
-        note: "Target moved out of :legacy_helpers in the parent commit, but this target still references the old group.",
+      vacuous: {
+        file: "tests/billing/RetryPolicyTest.java:94",
+        rule: "org/no-vacuous-early-return-mock",
+        scope: "Java · Cross-File Test Logic",
+        title: "Test passes vacuously: unstubbed clock hits deadline guard before attempt check.",
+        note: "mClock.nowMillis() defaults to 0L, so (0L >= deadlineMs) returns false inside shouldRetry() before maxAttempts() is ever evaluated.",
         before: [
-          { t: "c", s: "  deps = [" },
-          { t: "d", s: '-   "//services/sync:legacy_helpers",' },
-          { t: "a", s: '+   "//services/common:token_utils",' },
-          { t: "c", s: "  ]" }
+          { t: "c", s: "@Test" },
+          { t: "c", s: "public void stopsRetryingAfterMaxAttempts() {" },
+          { t: "c", s: "  when(mConfig.maxAttempts()).thenReturn(2);" },
+          { t: "d", s: "-  assertFalse(mPolicy.shouldRetry(/*attempt=*/ 3, /*deadlineMs=*/ 0L));" },
+          { t: "a", s: "+  when(mClock.nowMillis()).thenReturn(1_000L);" },
+          { t: "a", s: "+  assertFalse(mPolicy.shouldRetry(/*attempt=*/ 3, /*deadlineMs=*/ 5_000L));" },
+          { t: "c", s: "}" }
         ],
         after: [
-          { t: "c", s: "  deps = [" },
-          { t: "ok", s: '✓   "//services/common:token_utils",' },
-          { t: "c", s: "  ]" }
+          { t: "c", s: "@Test" },
+          { t: "c", s: "public void stopsRetryingAfterMaxAttempts() {" },
+          { t: "c", s: "  when(mConfig.maxAttempts()).thenReturn(2);" },
+          { t: "ok", s: "✓  when(mClock.nowMillis()).thenReturn(1_000L);" },
+          { t: "ok", s: "✓  assertFalse(mPolicy.shouldRetry(/*attempt=*/ 3, /*deadlineMs=*/ 5_000L));" },
+          { t: "c", s: "}" }
         ]
       }
     };
