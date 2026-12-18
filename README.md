@@ -4,7 +4,7 @@
 
 # RuleMule
 
-**High-signal automated code review for the agentic engineering era — battle-tested on one of the world's largest production monorepos.**
+**Stop burning review cycles on rules your team already decided.**
 
 RuleMule is currently in **private preview**.  
-Visit **[www.januschka.com/rulemule](https://www.januschka.com/rulemule/)** or contact **helmut@januschka.com**.
+Join the waitlist at **[www.januschka.com/rulemule](https://www.januschka.com/rulemule/#waitlist)**.
