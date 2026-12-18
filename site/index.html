@@ -866,11 +866,12 @@
     /* Plugins showcase */
     .p-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 18px;
       margin-top: 28px;
     }
-    @media (max-width: 720px) { .p-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .p-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 580px) { .p-grid { grid-template-columns: 1fr; } }
 
     .p-card {
       position: relative;
@@ -1367,6 +1368,11 @@
 
       <div class="p-grid">
         <article class="p-card">
+          <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><span class="p-tag">Hybrid Rules</span></div>
+          <h3>Static, AST &amp; AI Rules Together</h3>
+          <p>Combine deterministic traditional checks and structural AST queries with flexible AI-powered semantic rules in one unified, org-friendly config.</p>
+        </article>
+        <article class="p-card">
           <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><span class="p-tag">Context</span></div>
           <h3>Whole-Repo Code Intelligence</h3>
           <p>Brings in headers, callers, and build definitions outside the diff so findings match how the codebase actually behaves.</p>
@@ -1385,6 +1391,11 @@
           <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></div><span class="p-tag">Surfaces</span></div>
           <h3>CLI, TUI, Web UI &amp; Stacks</h3>
           <p>Run locally in the terminal, inspect findings in a web workbench, gate CI pipelines, or review multi-commit change stacks seamlessly.</p>
+        </article>
+        <article class="p-card">
+          <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></div><span class="p-tag">Modular</span></div>
+          <h3>Drop-In Enterprise Plugins</h3>
+          <p>Extend with custom analyzers, internal VCS platforms, auth handlers, and org hooks without modifying the core engine.</p>
         </article>
       </div>
     </section>
