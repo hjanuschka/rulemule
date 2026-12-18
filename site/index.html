@@ -1106,11 +1106,8 @@
 
     <section id="flow" class="sec reveal">
       <div class="sec-head">
-        <div class="kicker">Review Flow Comparison</div>
-        <h2>Legacy AI ping-pong vs. a solved review loop.</h2>
-        <p class="sec-sub">
-          Compare how a typical multi-file change moves through a legacy AI review bot versus an org-calibrated RuleMule workflow.
-        </p>
+        <div class="kicker">Review Flow</div>
+        <h2>Legacy AI ping-pong vs. stopped at the root.</h2>
       </div>
 
       <div class="flow-shell">
@@ -1197,30 +1194,27 @@
     <section id="why" class="sec reveal">
       <div class="sec-head">
         <div class="kicker">Why RuleMule</div>
-        <h2>Less bot-to-bot ping-pong. More actual engineering.</h2>
-        <p class="sec-sub">
-          Code review is supposed to be about architecture, trade-offs, and building good software — not watching agents bounce mechanical nits back and forth across five patchsets.
-        </p>
+        <h2>Less bot-to-bot churn. More human engineering.</h2>
       </div>
 
       <div class="compare">
         <div class="cmp-card cmp-old">
-          <span class="cmp-pill old">&#10005; The AI Review Loop Today</span>
-          <h3>Wasted tokens, wasted cycles, tired reviewers</h3>
+          <span class="cmp-pill old">&#10005; Today</span>
+          <h3>Wasted tokens, noisy threads</h3>
           <ul class="cmp-list">
-            <li><span class="mark x">&times;</span><span><strong>AI code looks "good enough" to ship:</strong> when agents write plausible, green-build diffs, engineers naturally let them slide — silently shifting subtle bugs onto teammates.</span></li>
-            <li><span class="mark x">&times;</span><span><strong>Endless ping-pong after upload:</strong> generic review bots reply with noisy nits, agents burn more cycles and tokens "fixing" them, and real org invariants still slip through.</span></li>
-            <li><span class="mark x">&times;</span><span><strong>Senior engineers stuck policing basics:</strong> repeating the same architecture and safety feedback instead of having real design conversations.</span></li>
+            <li><span class="mark x">&times;</span><span><strong>AI diffs look "good enough":</strong> subtle bugs slip past and land on teammates.</span></li>
+            <li><span class="mark x">&times;</span><span><strong>Bot-to-bot ping-pong:</strong> noisy comments trigger another round of agent token burn.</span></li>
+            <li><span class="mark x">&times;</span><span><strong>Senior reviewers exhausted:</strong> repeating org rules instead of talking design.</span></li>
           </ul>
         </div>
 
         <div class="cmp-card cmp-new">
-          <span class="cmp-pill new">&#10003; With RuleMule</span>
-          <h3>Stopped at the root. Human focus restored.</h3>
+          <span class="cmp-pill new">&#10003; RuleMule</span>
+          <h3>Stopped before upload</h3>
           <ul class="cmp-list">
-            <li><span class="mark ok">&#10003;</span><span><strong>Fixed on the sender's side before upload:</strong> catches issues locally or inside the coding-agent loop — eliminating PR-thread churn before it ever starts.</span></li>
-            <li><span class="mark ok">&#10003;</span><span><strong>Way beyond static linters:</strong> understands cross-file state, async lifetimes, vacuous tests, and your org's architectural invariants — not just syntax.</span></li>
-            <li><span class="mark ok">&#10003;</span><span><strong>Back to human-to-human review:</strong> patches land clean on round one, freeing teammates for the creative, hard, fun parts of building software.</span></li>
+            <li><span class="mark ok">&#10003;</span><span><strong>Sender-side pre-review:</strong> fixed locally or in the agent loop before anyone is pinged.</span></li>
+            <li><span class="mark ok">&#10003;</span><span><strong>Beyond linters:</strong> catches lifetimes, races, vacuous tests, and cross-file contracts.</span></li>
+            <li><span class="mark ok">&#10003;</span><span><strong>Human-to-human review:</strong> round one goes straight to architecture and shipping.</span></li>
           </ul>
         </div>
       </div>
@@ -1230,9 +1224,6 @@
       <div class="sec-head">
         <div class="kicker">Battle-Tested</div>
         <h2>Proven on one of the largest monorepos on earth.</h2>
-        <p class="sec-sub">
-          Not built for toy starter apps. Validated under real multi-language monorepo scale, strict safety invariants, and thousands of daily changes — while keeping turnaround fast and inference costs sane.
-        </p>
       </div>
 
       <div class="metrics">
@@ -1319,10 +1310,7 @@
     <section id="example" class="sec reveal">
       <div class="sec-head">
         <div class="kicker">Beyond Linters</div>
-        <h2>Real bugs that compile cleanly and pass every linter.</h2>
-        <p class="sec-sub">
-          Traditional linters check local syntax. RuleMule reasons across files, ownership boundaries, and test semantics to catch issues that actually break production.
-        </p>
+        <h2>Bugs that compile cleanly and pass every linter.</h2>
       </div>
 
       <div class="tabs" role="tablist">
@@ -1355,10 +1343,7 @@
     <section id="plugins" class="sec reveal">
       <div class="sec-head">
         <div class="kicker">Modular Architecture</div>
-        <h2>Plugs into your stack instead of replacing it.</h2>
-        <p class="sec-sub">
-          Keep the core review engine clean — snap in codebase intelligence, team rule packs, provider routing, and VCS adapters as plugins.
-        </p>
+        <h2>Plugs into your stack.</h2>
       </div>
 
       <div class="art-frame">
@@ -1370,33 +1355,33 @@
       <div class="p-grid">
         <article class="p-card">
           <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><span class="p-tag">Hybrid Rules</span></div>
-          <h3>Static, AST &amp; AI Rules Together</h3>
-          <p>Combine deterministic traditional checks and structural AST queries with flexible AI-powered semantic rules in one unified, org-friendly config.</p>
+          <h3>Static, AST &amp; AI Rules</h3>
+          <p>Mix deterministic AST checks and AI semantic rules in one org config.</p>
         </article>
         <article class="p-card">
           <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><span class="p-tag">Context</span></div>
-          <h3>Whole-Repo Code Intelligence</h3>
-          <p>Brings in headers, callers, and build definitions outside the diff so findings match how the codebase actually behaves.</p>
+          <h3>Whole-Repo Context</h3>
+          <p>Reads headers, callers, and build targets outside the diff.</p>
         </article>
         <article class="p-card">
           <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div><span class="p-tag">Per-Org</span></div>
-          <h3>Rule Packs &amp; Team Memory</h3>
-          <p>Version your org's standards alongside your repositories and remember accepted team guidance so senior engineers stop repeating themselves.</p>
+          <h3>Rule Packs &amp; Memory</h3>
+          <p>Version team standards alongside your repos so reviewers stop repeating themselves.</p>
         </article>
         <article class="p-card">
           <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div><span class="p-tag">Compute</span></div>
-          <h3>Flexible Provider Routing</h3>
-          <p>Plug in existing enterprise accounts, multi-account failover pools, or private self-hosted compute with full cost control.</p>
+          <h3>Flexible Routing</h3>
+          <p>Bring your own enterprise accounts, pools, or private self-hosted compute.</p>
         </article>
         <article class="p-card">
           <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></div><span class="p-tag">Surfaces</span></div>
-          <h3>CLI, TUI, Web UI &amp; Stacks</h3>
-          <p>Run locally in the terminal, inspect findings in a web workbench, gate CI pipelines, or review multi-commit change stacks seamlessly.</p>
+          <h3>CLI, TUI, Web &amp; Stacks</h3>
+          <p>Runs locally, in CI, in agent loops, and across stacked changes.</p>
         </article>
         <article class="p-card">
           <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></div><span class="p-tag">Modular</span></div>
-          <h3>Drop-In Enterprise Plugins</h3>
-          <p>Extend with custom analyzers, internal VCS platforms, auth handlers, and org hooks without modifying the core engine.</p>
+          <h3>Drop-In Plugins</h3>
+          <p>Add custom analyzers, internal VCS adapters, and org hooks cleanly.</p>
         </article>
       </div>
     </section>
@@ -1405,7 +1390,7 @@
       <div class="waitlist-card">
         <h2>Request Private Preview</h2>
         <p class="w-sub">
-          Leave your work email to join the waitlist — whether you're exploring an enterprise pilot, early access, licensing, or strategic partnership.
+          Early access, enterprise pilots, licensing, or strategic inquiries.
         </p>
 
         <div class="interest-pills" role="group" aria-label="Area of interest">
