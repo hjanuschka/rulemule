@@ -388,6 +388,135 @@
       line-height: 1.5;
     }
 
+    /* Language strip */
+    .lang-wrap {
+      margin-top: 28px;
+      padding: 22px 24px;
+      border-radius: 18px;
+      background: rgba(17, 22, 33, 0.56);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .lang-lead {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .lang-lead span {
+      display: block;
+      font-weight: 450;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .lang-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .lang-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-strong);
+      transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+    }
+    .lang-pill:hover {
+      border-color: var(--border-amber);
+      color: var(--amber-hi);
+      background: var(--amber-soft);
+    }
+    .lang-pill.more {
+      color: var(--green);
+      border-color: var(--border-green);
+      background: var(--green-soft);
+    }
+
+    /* Manifesto: End Agent Ping-Pong -> Human-to-Human */
+    .manifesto-section {
+      padding: 84px 0 36px;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 780px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+    .compare-card {
+      border-radius: 20px;
+      padding: 30px 28px;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .compare-old {
+      background: linear-gradient(180deg, rgba(28, 17, 22, 0.72), rgba(14, 14, 20, 0.9));
+      border-color: rgba(248, 113, 113, 0.22);
+    }
+    .compare-new {
+      background:
+        radial-gradient(460px 220px at 90% 0%, rgba(56, 211, 159, 0.12), transparent 70%),
+        linear-gradient(180deg, rgba(22, 27, 38, 0.92), rgba(11, 15, 22, 0.96));
+      border-color: var(--border-green);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+    .cmp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.72rem;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .cmp-badge.old { color: #fca5a5; background: var(--red-soft); border: 1px solid rgba(248, 113, 113, 0.28); }
+    .cmp-badge.new { color: var(--green); background: var(--green-soft); border: 1px solid var(--border-green); }
+    .compare-card h3 {
+      font-size: 1.24rem;
+      font-weight: 760;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+    .cmp-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+    .cmp-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      font-size: 0.93rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .cmp-list li strong { color: var(--text); font-weight: 650; }
+    .cmp-ico {
+      flex: 0 0 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .cmp-ico.x { background: var(--red-soft); color: var(--red); }
+    .cmp-ico.ok { background: var(--green-soft); color: var(--green); }
+
     /* Interactive Review Experience */
     .demo-section {
       padding: 80px 0 40px;
@@ -682,7 +811,8 @@
         <span>Rule<em>Mule</em></span>
       </a>
       <div class="nav-links">
-        <a href="#scale">Monorepo Scale</a>
+        <a href="#why">Human-First</a>
+        <a href="#scale">Scale &amp; Languages</a>
         <a href="#experience">Experience</a>
         <a href="#plugins">Plugins</a>
         <a href="#contact">Early Access</a>
@@ -695,21 +825,21 @@
 
   <div class="wrap">
     <section class="hero">
-      <div class="eyebrow">&#9670; Battle-tested on one of the world’s largest production monorepos</div>
+      <div class="eyebrow">&#9670; Personalized per organization · Battle-tested at massive monorepo scale</div>
       <h1>
-        Packs your rules.<br />
-        <span class="grad-text">Refuses to budge.</span>
+        Stop the AI review ping-pong.<br />
+        <span class="grad-text">Bring engineering back to humans.</span>
       </h1>
       <p class="hero-sub">
-        Code volume is exploding in the agentic engineering era. Reviewer attention is not.
-        RuleMule enforces your organization’s real engineering standards with relentless precision — before human review even starts.
+        In the age of coding agents, teams waste endless cycles, tokens, and focus bouncing mechanical feedback back and forth.
+        RuleMule is personalized to your organization’s exact standards — turning routine compliance into a solved problem so engineers stay focused on the creative, meaningful work that actually matters.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="mailto:helmut@januschka.com?subject=RuleMule%20Private%20Preview">
           Request Private Preview
         </a>
-        <a class="btn btn-ghost" href="#experience">
-          Explore the Experience
+        <a class="btn btn-ghost" href="#why">
+          Why It Matters
         </a>
       </div>
 
@@ -718,8 +848,58 @@
           <img src="assets/hero-mule.jpg" alt="RuleMule filtering noisy code streams into verified engineering fixes" />
           <div class="art-caption">
             <span class="led"></span>
-            High-signal verification · Zero alert fatigue
+            Personalized per org · Packs your rules. Refuses to budge.
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="why" class="manifesto-section reveal">
+      <div class="sec-head">
+        <div class="sec-kicker">The Solved-Problem Philosophy</div>
+        <h2 class="sec-title">End wasted agent cycles. Reclaim human-to-human review.</h2>
+        <p class="sec-sub">
+          Code review was supposed to be about architecture, trade-offs, and mentorship — not policing style drift or watching bots argue with bots across five patchsets.
+        </p>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-card compare-old">
+          <span class="cmp-badge old">&#10005; The Endless AI Ping-Pong</span>
+          <h3>Wasted tokens, wasted cycles, burned-out reviewers</h3>
+          <ul class="cmp-list">
+            <li>
+              <span class="cmp-ico x">&times;</span>
+              <span><strong>Agent-to-agent churn:</strong> coding agents push patches, generic review bots reply with noisy nits, and agents burn more tokens and time spinning in loops.</span>
+            </li>
+            <li>
+              <span class="cmp-ico x">&times;</span>
+              <span><strong>Generic advice that misses your stack:</strong> off-the-shelf tools don’t know your team’s internal APIs, invariants, or hard-won lessons.</span>
+            </li>
+            <li>
+              <span class="cmp-ico x">&times;</span>
+              <span><strong>Human reviewers stuck on mechanical work:</strong> senior engineers repeat the same comments instead of discussing design and product impact.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="compare-card compare-new">
+          <span class="cmp-badge new">&#10003; The RuleMule Standard</span>
+          <h3>Routine compliance solved — human focus restored</h3>
+          <ul class="cmp-list">
+            <li>
+              <span class="cmp-ico ok">&#10003;</span>
+              <span><strong>Handled as a solved problem:</strong> org-specific rules, safety checks, and conventions are settled cleanly before human review even begins.</span>
+            </li>
+            <li>
+              <span class="cmp-ico ok">&#10003;</span>
+              <span><strong>Personalized to your organization:</strong> calibrated to your own codebase, conventions, and historical review culture — not generic boilerplate.</span>
+            </li>
+            <li>
+              <span class="cmp-ico ok">&#10003;</span>
+              <span><strong>Back to human-to-human engineering:</strong> frees up compute, review bandwidth, and creative energy for the fun, hard, necessary parts of building software.</span>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
@@ -729,7 +909,7 @@
         <div class="sec-kicker">Proven Beyond Toy Repos</div>
         <h2 class="sec-title">Forged on one of the largest monorepos on earth</h2>
         <p class="sec-sub">
-          Most automated reviewers fall apart past a few thousand files. RuleMule was built from day one under real-world multi-language monorepo pressure — massive dependency graphs, strict safety invariants, and thousands of daily changes.
+          Personalized for each organization and battle-ready across the world’s most common languages — validated under real-world multi-language monorepo pressure, deep dependency graphs, and thousands of daily changes.
         </p>
       </div>
 
@@ -741,18 +921,36 @@
         </div>
         <div class="metric-card">
           <div class="metric-num" data-count="1000" data-suffix="+">1,000+</div>
-          <div class="metric-label">Org-Specific Rules</div>
-          <div class="metric-desc">Enforces real reviewer conventions, API migrations, and architectural invariants.</div>
+          <div class="metric-label">Personalized Org Rules</div>
+          <div class="metric-desc">Tailored per organization — real reviewer invariants, API migrations, and team standards.</div>
         </div>
         <div class="metric-card">
           <div class="metric-num">&lt;30s</div>
           <div class="metric-label">Rapid Review Loop</div>
-          <div class="metric-desc">Fast enough for local pre-upload checks, stacked changes, and high-throughput CI.</div>
+          <div class="metric-desc">Eliminates back-and-forth review rounds in local pre-upload loops and CI.</div>
         </div>
         <div class="metric-card">
           <div class="metric-num">Hybrid</div>
           <div class="metric-label">Cloud or Air-Gapped</div>
-          <div class="metric-desc">Designed for enterprise security boundaries with dramatically lower inference overhead.</div>
+          <div class="metric-desc">Slashes wasted token burn while respecting strict enterprise security boundaries.</div>
+        </div>
+      </div>
+
+      <div class="lang-wrap">
+        <div class="lang-lead">
+          Battle-Ready Across Modern Languages
+          <span>First-class support across polyglot engineering orgs</span>
+        </div>
+        <div class="lang-pills">
+          <span class="lang-pill">C++ / C</span>
+          <span class="lang-pill">TypeScript / JS</span>
+          <span class="lang-pill">Java / Kotlin</span>
+          <span class="lang-pill">Python</span>
+          <span class="lang-pill">Go</span>
+          <span class="lang-pill">Rust</span>
+          <span class="lang-pill">Objective-C / Swift</span>
+          <span class="lang-pill">Build &amp; Config</span>
+          <span class="lang-pill more">+ Any Language</span>
         </div>
       </div>
     </section>
