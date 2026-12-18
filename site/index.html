@@ -597,6 +597,14 @@
       margin-bottom: 5px;
     }
     .lane-old .f-node.active-red .f-step { color: #fca5a5; }
+    .f-step { display: inline-flex; align-items: center; gap: 5px; }
+    .spin-ico {
+      width: 12px; height: 12px;
+      display: inline-block;
+      vertical-align: -1px;
+      animation: spinSlow 2.6s linear infinite;
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
     .lane-new .f-node.active-amber .f-step { color: var(--amber-hi); }
     .lane-new .f-node.active-green .f-step { color: var(--green); }
     .f-node h4 {
@@ -1131,7 +1139,13 @@
             </div>
             <div class="flow-conn"><div class="conn-line"><div class="conn-packet pkt-red"></div></div></div>
             <div class="f-node" data-old="2">
-              <div class="f-step">3 · Churn &#8634;</div>
+              <div class="f-step">
+                3 · Churn
+                <svg class="spin-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                  <polyline points="21 3 21 9 15 9" />
+                </svg>
+              </div>
               <h4>Agent Ping-Pong</h4>
               <p>Coding agent burns another round of tokens &amp; cycles re-patching.</p>
             </div>
@@ -1353,22 +1367,22 @@
 
       <div class="p-grid">
         <article class="p-card">
-          <div class="p-head"><div class="p-ico">&#8981;</div><span class="p-tag">Context</span></div>
+          <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><span class="p-tag">Context</span></div>
           <h3>Whole-Repo Code Intelligence</h3>
           <p>Brings in headers, callers, and build definitions outside the diff so findings match how the codebase actually behaves.</p>
         </article>
         <article class="p-card">
-          <div class="p-head"><div class="p-ico">&#10003;</div><span class="p-tag">Per-Org</span></div>
+          <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div><span class="p-tag">Per-Org</span></div>
           <h3>Rule Packs &amp; Team Memory</h3>
           <p>Version your org's standards alongside your repositories and remember accepted team guidance so senior engineers stop repeating themselves.</p>
         </article>
         <article class="p-card">
-          <div class="p-head"><div class="p-ico">&#8644;</div><span class="p-tag">Compute</span></div>
+          <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div><span class="p-tag">Compute</span></div>
           <h3>Flexible Provider Routing</h3>
           <p>Plug in existing enterprise accounts, multi-account failover pools, or private self-hosted compute with full cost control.</p>
         </article>
         <article class="p-card">
-          <div class="p-head"><div class="p-ico">&gt;_</div><span class="p-tag">Surfaces</span></div>
+          <div class="p-head"><div class="p-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></div><span class="p-tag">Surfaces</span></div>
           <h3>CLI, TUI, Web UI &amp; Stacks</h3>
           <p>Run locally in the terminal, inspect findings in a web workbench, gate CI pipelines, or review multi-commit change stacks seamlessly.</p>
         </article>
