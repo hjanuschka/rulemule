@@ -467,13 +467,15 @@
       border-color: var(--green-border);
     }
 
-    /* Animated L0 -> L1 Flow */
+    /* Dual Animated Flow Comparison: Legacy AI Loop vs RuleMule */
     .flow-shell {
       border-radius: 22px;
       background: linear-gradient(180deg, rgba(17, 23, 35, 0.92), rgba(9, 12, 19, 0.96));
       border: 1px solid var(--border-hi);
       padding: 28px 26px 26px;
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+      display: grid;
+      gap: 22px;
     }
     .flow-bar {
       display: flex;
@@ -481,7 +483,6 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 24px;
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
     }
@@ -514,72 +515,101 @@
     }
     .flow-replay:hover { border-color: var(--amber-border); background: var(--amber-soft); }
 
+    .lane {
+      border-radius: 16px;
+      padding: 18px 18px 20px;
+      border: 1px solid var(--border);
+    }
+    .lane-old {
+      background: linear-gradient(180deg, rgba(34, 17, 22, 0.48), rgba(12, 13, 19, 0.82));
+      border-color: rgba(248, 113, 113, 0.22);
+    }
+    .lane-new {
+      background:
+        radial-gradient(520px 180px at 90% 50%, rgba(56, 211, 159, 0.10), transparent 72%),
+        linear-gradient(180deg, rgba(18, 25, 37, 0.86), rgba(10, 14, 21, 0.92));
+      border-color: var(--green-border);
+    }
+    .lane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .lane-title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .lane-old .lane-title { color: #fca5a5; }
+    .lane-new .lane-title { color: var(--green); }
+    .lane-meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
     .flow-track {
       display: grid;
-      grid-template-columns: 1fr 44px 1fr 44px 1fr 44px 1fr;
+      grid-template-columns: 1fr 38px 1fr 38px 1fr 38px 1fr;
       align-items: stretch;
-      gap: 0;
     }
-    @media (max-width: 900px) {
-      .flow-track { grid-template-columns: 1fr; gap: 12px; }
+    @media (max-width: 880px) {
+      .flow-track { grid-template-columns: 1fr; gap: 10px; }
       .flow-conn { display: none; }
     }
     .f-node {
-      position: relative;
-      border-radius: 16px;
-      padding: 20px 18px;
-      background: rgba(10, 14, 22, 0.82);
+      border-radius: 13px;
+      padding: 15px 14px;
+      background: rgba(8, 10, 16, 0.82);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
     }
-    .f-node.active {
+    .f-node.active-red {
+      border-color: var(--red);
+      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.25), 0 10px 28px rgba(248, 113, 113, 0.14);
+      transform: translateY(-2px);
+    }
+    .f-node.active-amber {
       border-color: var(--amber);
-      box-shadow: 0 0 0 1px rgba(245, 166, 35, 0.25), 0 14px 36px rgba(245, 166, 35, 0.14);
+      box-shadow: 0 0 0 1px rgba(245, 166, 35, 0.25), 0 10px 28px rgba(245, 166, 35, 0.14);
       transform: translateY(-2px);
     }
     .f-node.active-green {
       border-color: var(--green);
-      box-shadow: 0 0 0 1px rgba(56, 211, 159, 0.28), 0 14px 36px rgba(56, 211, 159, 0.16);
+      box-shadow: 0 0 0 1px rgba(56, 211, 159, 0.28), 0 10px 28px rgba(56, 211, 159, 0.16);
       transform: translateY(-2px);
     }
-    .f-tag {
+    .f-step {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.7rem;
-      font-weight: 750;
-      letter-spacing: 0.08em;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--amber);
-      margin-bottom: 8px;
+      color: var(--dim);
+      margin-bottom: 5px;
     }
-    .f-node[data-stage="3"] .f-tag { color: var(--green); }
-    .f-node h3 {
-      font-size: 0.98rem;
-      font-weight: 720;
-      margin-bottom: 6px;
-      letter-spacing: -0.015em;
+    .lane-old .f-node.active-red .f-step { color: #fca5a5; }
+    .lane-new .f-node.active-amber .f-step { color: var(--amber-hi); }
+    .lane-new .f-node.active-green .f-step { color: var(--green); }
+    .f-node h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
     }
     .f-node p {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       color: var(--muted);
-      line-height: 1.5;
-      margin-bottom: 14px;
+      line-height: 1.45;
     }
-    .f-metric {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      color: var(--text);
-      display: inline-block;
-    }
-    .f-node.active .f-metric { color: var(--amber-hi); border-color: var(--amber-border); background: var(--amber-soft); }
-    .f-node.active-green .f-metric { color: var(--green); border-color: var(--green-border); background: var(--green-soft); }
 
     .flow-conn {
       position: relative;
@@ -590,30 +620,42 @@
     .conn-line {
       width: 100%;
       height: 2px;
-      background: linear-gradient(90deg, rgba(245, 166, 35, 0.22), rgba(56, 211, 159, 0.32));
+      background: rgba(255, 255, 255, 0.12);
       position: relative;
       overflow: hidden;
     }
+    .lane-old .conn-line { background: rgba(248, 113, 113, 0.22); }
+    .lane-new .conn-line { background: linear-gradient(90deg, rgba(245, 166, 35, 0.28), rgba(56, 211, 159, 0.35)); }
     .conn-packet {
       position: absolute;
       top: -2px;
       left: -18px;
-      width: 18px;
+      width: 16px;
       height: 6px;
       border-radius: 999px;
-      background: linear-gradient(90deg, transparent, var(--amber), #fff);
-      box-shadow: 0 0 12px var(--amber);
-      animation: travel 2.4s linear infinite;
     }
-    .flow-conn[data-conn="1"] .conn-packet { animation-delay: 0.55s; }
-    .flow-conn[data-conn="2"] .conn-packet {
-      animation-delay: 1.1s;
+    .pkt-red {
+      background: linear-gradient(90deg, transparent, var(--red), #fecaca);
+      box-shadow: 0 0 10px var(--red);
+      animation: bounceFlow 2.6s ease-in-out infinite;
+    }
+    .pkt-green {
       background: linear-gradient(90deg, transparent, var(--green), #fff);
       box-shadow: 0 0 12px var(--green);
+      animation: smoothFlow 1.8s linear infinite;
     }
-    @keyframes travel {
-      0% { left: -20px; opacity: 0; }
+    .lane-new .flow-conn[data-conn="1"] .pkt-green { animation-delay: 0.45s; }
+    .lane-new .flow-conn[data-conn="2"] .pkt-green { animation-delay: 0.9s; }
+    @keyframes bounceFlow {
+      0% { left: -16px; opacity: 0; }
       20% { opacity: 1; }
+      50% { left: 82%; opacity: 1; }
+      80% { left: 8%; opacity: 0.9; }
+      100% { left: -16px; opacity: 0; }
+    }
+    @keyframes smoothFlow {
+      0% { left: -18px; opacity: 0; }
+      18% { opacity: 1; }
       85% { opacity: 1; }
       100% { left: 100%; opacity: 0; }
     }
@@ -1054,10 +1096,10 @@
 
     <section id="flow" class="sec reveal">
       <div class="sec-head">
-        <div class="kicker">Multi-Stage Filtering</div>
-        <h2>Filter out the noise before spending a single frontier token.</h2>
+        <div class="kicker">Review Flow Comparison</div>
+        <h2>Legacy AI ping-pong vs. a solved review loop.</h2>
         <p class="sec-sub">
-          Instead of blasting every file and rule through slow, expensive models, RuleMule narrows each change step by step — escalating only what genuinely needs deep review.
+          Compare how a typical multi-file change moves through a legacy AI review bot versus an org-calibrated RuleMule workflow.
         </p>
       </div>
 
@@ -1065,52 +1107,72 @@
         <div class="flow-bar">
           <div class="flow-live">
             <span class="flow-dot"></span>
-            <span>Live stage trace: <b id="flow-status">L0 Fast Triage — pruning clean checks...</b></span>
+            <span>Simulated change: <b id="flow-status">Comparing review loops...</b></span>
           </div>
-          <button type="button" class="flow-replay" id="flow-replay">Replay flow</button>
+          <button type="button" class="flow-replay" id="flow-replay">Replay</button>
         </div>
 
-        <div class="flow-track">
-          <div class="f-node" data-stage="0">
-            <div>
-              <div class="f-tag">Input</div>
-              <h3>Incoming Change</h3>
-              <p>Multi-file diff enters with your org's rule pack in scope.</p>
-            </div>
-            <span class="f-metric">240 checks queued</span>
+        <div class="lane lane-old">
+          <div class="lane-head">
+            <span class="lane-title">&#10005; Legacy AI Reviewer</span>
+            <span class="lane-meta">Slow · Generic noise · Ping-pong token burn</span>
           </div>
-
-          <div class="flow-conn" data-conn="0"><div class="conn-line"><div class="conn-packet"></div></div></div>
-
-          <div class="f-node" data-stage="1">
-            <div>
-              <div class="f-tag">L0 · Fast Triage</div>
-              <h3>Noise Eliminated Early</h3>
-              <p>Skips clean files and non-applicable rules in milliseconds — zero frontier tokens spent.</p>
+          <div class="flow-track">
+            <div class="f-node" data-old="0">
+              <div class="f-step">1 · Push</div>
+              <h4>Diff Uploaded</h4>
+              <p>Every file blasted through generic full-model prompts.</p>
             </div>
-            <span class="f-metric">86% pruned · 34 left</span>
+            <div class="flow-conn"><div class="conn-line"><div class="conn-packet pkt-red"></div></div></div>
+            <div class="f-node" data-old="1">
+              <div class="f-step">2 · Noise</div>
+              <h4>Generic Bot Comments</h4>
+              <p>Walls of textbook nits; misses internal org invariants.</p>
+            </div>
+            <div class="flow-conn"><div class="conn-line"><div class="conn-packet pkt-red"></div></div></div>
+            <div class="f-node" data-old="2">
+              <div class="f-step">3 · Churn &#8634;</div>
+              <h4>Agent Ping-Pong</h4>
+              <p>Coding agent burns another round of tokens &amp; cycles re-patching.</p>
+            </div>
+            <div class="flow-conn"><div class="conn-line"><div class="conn-packet pkt-red"></div></div></div>
+            <div class="f-node" data-old="3">
+              <div class="f-step">4 · Fatigue</div>
+              <h4>Drained Human Review</h4>
+              <p>Senior engineer still leaves the same org-rule comments.</p>
+            </div>
           </div>
+        </div>
 
-          <div class="flow-conn" data-conn="1"><div class="conn-line"><div class="conn-packet"></div></div></div>
-
-          <div class="f-node" data-stage="2">
-            <div>
-              <div class="f-tag">L1 · Repo-Aware</div>
-              <h3>Strict Verification</h3>
-              <p>Checks surviving candidates against surrounding repo context and rule exceptions.</p>
-            </div>
-            <span class="f-metric">False alarms dropped</span>
+        <div class="lane lane-new">
+          <div class="lane-head">
+            <span class="lane-title">&#10003; RuleMule</span>
+            <span class="lane-meta">~27s typical · Personalized per org · Human-first</span>
           </div>
-
-          <div class="flow-conn" data-conn="2"><div class="conn-line"><div class="conn-packet"></div></div></div>
-
-          <div class="f-node" data-stage="3">
-            <div>
-              <div class="f-tag">Output</div>
-              <h3>Verified Fix Ready</h3>
-              <p>Concise findings with ready-to-apply patches delivered before human review starts.</p>
+          <div class="flow-track">
+            <div class="f-node" data-new="0">
+              <div class="f-step">1 · Change</div>
+              <h4>Diff Enters</h4>
+              <p>Evaluated locally or in CI with your org's rule pack.</p>
             </div>
-            <span class="f-metric">2 real fixes · &lt;27s</span>
+            <div class="flow-conn" data-conn="0"><div class="conn-line"><div class="conn-packet pkt-green"></div></div></div>
+            <div class="f-node" data-new="1">
+              <div class="f-step">2 · Org-Aware</div>
+              <h4>Repo Context Check</h4>
+              <p>Verifies real codebase invariants while staying quiet on clean code.</p>
+            </div>
+            <div class="flow-conn" data-conn="1"><div class="conn-line"><div class="conn-packet pkt-green"></div></div></div>
+            <div class="f-node" data-new="2">
+              <div class="f-step">3 · Fix Ready</div>
+              <h4>Actionable Patch</h4>
+              <p>Concise findings with ready-to-apply fixes before upload.</p>
+            </div>
+            <div class="flow-conn" data-conn="2"><div class="conn-line"><div class="conn-packet pkt-green"></div></div></div>
+            <div class="f-node" data-new="3">
+              <div class="f-step">4 · Humans</div>
+              <h4>Human-to-Human</h4>
+              <p>Teammates spend review time on architecture and shipping.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -1229,15 +1291,6 @@
               <div class="b-track"><span style="width:68px;color:var(--text)">RuleMule</span><div class="b-rail"><div class="b-fill mule" style="width:100%"></div></div><span style="width:48px;text-align:right;color:var(--text)">125</span></div>
             </div>
             <div class="b-delta">2.4&times; more</div>
-          </div>
-
-          <div class="b-row">
-            <div class="b-name">Unnecessary checks skipped</div>
-            <div class="b-bars">
-              <div class="b-track"><span style="width:68px">Frontier</span><div class="b-rail"><div class="b-fill base" style="width:3%"></div></div><span style="width:48px;text-align:right">0%</span></div>
-              <div class="b-track"><span style="width:68px;color:var(--text)">RuleMule</span><div class="b-rail"><div class="b-fill mule" style="width:86%"></div></div><span style="width:48px;text-align:right;color:var(--text)">86%</span></div>
-            </div>
-            <div class="b-delta">86% pruned</div>
           </div>
         </div>
         <div class="bench-foot">
@@ -1582,33 +1635,40 @@
 
     render();
 
-    // Animated L0 -> L1 Flow Stepper
-    const FLOW_STEPS = [
-      "Input — 240 org checks matched to changed files",
-      "L0 Fast Triage — 86% of clean checks pruned before heavy compute",
-      "L1 Repo-Aware Verification — cross-file context removes false alarms",
-      "Done — 2 verified findings with ready-to-apply fixes (<27s)"
+    // Dual Flow Stepper: Legacy ping-pong (bounces back!) vs RuleMule straight-line finish
+    const FLOW_FRAMES = [
+      { old: 0, mule: 0, text: "Diff pushed — both pipelines receive the same multi-file change" },
+      { old: 1, mule: 1, text: "Legacy bot fires noisy comments · RuleMule checks org invariants in context" },
+      { old: 2, mule: 2, text: "Legacy agent burns tokens re-patching · RuleMule delivers ready-to-apply fixes" },
+      { old: 1, mule: 3, text: "Legacy loops back for another round · RuleMule hands clean code to humans (<27s)" },
+      { old: 2, mule: 3, text: "Legacy still spinning in agent churn · Teammates already reviewing design" },
+      { old: 3, mule: 3, text: "Legacy finishes late & noisy · RuleMule done cleanly in one pass" }
     ];
-    const fNodes = Array.from(document.querySelectorAll(".f-node"));
+    const oldNodes = Array.from(document.querySelectorAll("[data-old]"));
+    const newNodes = Array.from(document.querySelectorAll("[data-new]"));
     const fStatus = document.getElementById("flow-status");
     let fIdx = 0;
     let fTimer = null;
 
     function setFlowStep(i) {
-      fIdx = i % FLOW_STEPS.length;
-      fNodes.forEach((n, idx) => {
-        n.classList.remove("active", "active-green");
-        if (idx === fIdx) {
-          n.classList.add(idx === 3 ? "active-green" : "active");
+      fIdx = i % FLOW_FRAMES.length;
+      const fr = FLOW_FRAMES[fIdx];
+      oldNodes.forEach((n, idx) => {
+        n.classList.toggle("active-red", idx === fr.old);
+      });
+      newNodes.forEach((n, idx) => {
+        n.classList.remove("active-amber", "active-green");
+        if (idx === fr.mule) {
+          n.classList.add(idx === 3 ? "active-green" : "active-amber");
         }
       });
-      if (fStatus) fStatus.textContent = FLOW_STEPS[fIdx];
+      if (fStatus) fStatus.textContent = fr.text;
     }
 
     function startFlowLoop() {
       if (fTimer) clearInterval(fTimer);
       setFlowStep(0);
-      fTimer = setInterval(() => setFlowStep(fIdx + 1), 2100);
+      fTimer = setInterval(() => setFlowStep(fIdx + 1), 2200);
     }
 
     const fReplay = document.getElementById("flow-replay");
